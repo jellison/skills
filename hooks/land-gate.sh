@@ -11,15 +11,15 @@ set -euo pipefail
 
 skill_gate jellison:land Land || exit 0
 
-repo=$(hook_repo)
-[ -n "$repo" ] || refuse "not inside a git repository."
-
-feature=$(feature_at "$repo") ||
-  refuse "this session is in $repo, which is not a feature worktree. Enter the feature's worktree with EnterWorktree (path .claude/worktrees/<slug>), or start Claude there, then run /jellison:land again."
-wt=${feature%%$'\t'*}
-slug=${feature#*$'\t'}
-[ -f "$wt/docs/sdlc/$slug/intent.md" ] ||
-  refuse "$wt has no docs/sdlc/$slug/intent.md. If a land already squashed it, finish its remaining steps directly."
+rc=0
+hook_feature || rc=$?
+case $rc in
+  0) ;;
+  "$NOT_GIT") refuse "not inside a git repository." ;;
+  # A feat/ branch whose intent is gone: an earlier land squashed docs/sdlc away.
+  "$NO_INTENT") refuse "$wt has no docs/sdlc/$slug/intent.md. If a land already squashed it, finish its remaining steps directly." ;;
+  *) refuse "this session is in $wt, which is not a feature worktree. Enter the feature's worktree with EnterWorktree (path .claude/worktrees/<slug>), or start Claude there, then run /jellison:land again." ;;
+esac
 
 problems=""
 [ -z "$(git -C "$wt" status --porcelain)" ] || problems="the worktree $wt has uncommitted changes. "

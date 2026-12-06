@@ -20,8 +20,8 @@ json_field() { jq -r "$1 // \"\"" <<<"$INPUT"; }
 # Top level of the work tree that contains $1, or nothing.
 toplevel() { git -C "$1" rev-parse --show-toplevel 2>/dev/null || true; }
 
-# The repository around the hook's cwd, or nothing. The cwd follows the
-# session, including into a worktree it entered with EnterWorktree.
+# The top level of the checkout around the hook's cwd, or nothing. The cwd
+# follows the session, including into a worktree it entered with EnterWorktree.
 hook_repo() {
   local cwd
   cwd=$(json_field .cwd)
@@ -67,12 +67,11 @@ worktrees() {
     END { if (p != "") print p "\t" b }'
 }
 
-# The worktree holding feature $2: the one on feat/<slug>, else any worktree
-# whose checkout has docs/sdlc/<slug>/intent.md. Pass the output of worktrees
-# as $3 to look it up without listing the worktrees again.
+# The worktree holding feature $1, given the output of worktrees as $2: the
+# one on feat/<slug>, else any worktree whose checkout has
+# docs/sdlc/<slug>/intent.md.
 feature_worktree() {
-  local slug=$2 list path branch
-  if [ $# -ge 3 ]; then list=$3; else list=$(worktrees "$1"); fi
+  local slug=$1 list=$2 path branch
   while IFS=$'\t' read -r path branch; do
     [ "$branch" = "feat/$slug" ] && [ -d "$path" ] && { printf '%s' "$path"; return 0; }
   done <<<"$list"
@@ -82,11 +81,10 @@ feature_worktree() {
   return 1
 }
 
-# Every feature in the repository, one "<slug>\t<worktree>\t<branch>" line each.
-# Pass the output of worktrees as $2 to skip listing them again.
+# Every feature in the worktrees listed in $1 (the output of worktrees), one
+# "<slug>\t<worktree>\t<branch>" line each.
 features() {
-  local list path branch f slug
-  if [ $# -ge 2 ]; then list=$2; else list=$(worktrees "$1"); fi
+  local path branch f slug
   while IFS=$'\t' read -r path branch; do
     [ -n "$path" ] && [ -d "$path/docs/sdlc" ] || continue
     for f in "$path"/docs/sdlc/*/intent.md; do
@@ -94,36 +92,47 @@ features() {
       slug=$(basename "$(dirname "$f")")
       printf '%s\t%s\t%s\n' "$slug" "$path" "$branch"
     done
-  done <<<"$list"
+  done <<<"$1"
 }
 
-# The slug of the feature branch checked out in $1, if it is feat/<slug>.
-branch_slug() {
-  local b
-  b=$(git -C "$1" symbolic-ref --quiet --short HEAD 2>/dev/null) || return 1
-  case $b in feat/?*) printf '%s' "${b#feat/}" ;; *) return 1 ;; esac
-}
+# Return codes of feature_at and hook_feature.
+# shellcheck disable=SC2034 # used by the hooks that source this file
+NOT_GIT=1 NO_FEATURE=2 ON_DEFAULT=3 NO_INTENT=4
 
-# The feature checked out where directory $1 is, as "<top-level>\t<slug>":
-# the slug of a feat/<slug> branch, else of the one docs/sdlc/*/intent.md in
-# that checkout. Fails when $1 is not in a git checkout, or when the checkout
-# is on no feat/ branch and holds no intent or several.
+# The feature checked out where directory $1 is. Sets wt to the checkout's top
+# level (whenever $1 is in one) and slug to the feature's slug: the one of a
+# feat/<slug> branch, else of the one docs/sdlc/*/intent.md in the checkout.
+# A checkout on the default branch is never a feature. Returns 0 when the
+# feature's intent.md exists, else NOT_GIT, ON_DEFAULT, NO_FEATURE (no feat/
+# branch and no intent or several), or NO_INTENT (a feat/<slug> branch with no
+# docs/sdlc/<slug>/intent.md).
 feature_at() {
-  local top slug f
-  [ -n "$1" ] && [ -d "$1" ] || return 1
-  top=$(toplevel "$1")
-  [ -n "$top" ] || return 1
-  if ! slug=$(branch_slug "$top"); then
-    slug=""
-    for f in "$top"/docs/sdlc/*/intent.md; do
-      [ -f "$f" ] || continue
-      [ -z "$slug" ] || return 1
-      slug=$(basename "$(dirname "$f")")
-    done
-    [ -n "$slug" ] || return 1
+  local branch default f
+  wt="" slug=""
+  [ -n "$1" ] && [ -d "$1" ] || return "$NOT_GIT"
+  wt=$(toplevel "$1")
+  [ -n "$wt" ] || return "$NOT_GIT"
+  branch=$(git -C "$wt" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+  if [ -n "$branch" ] && default=$(default_branch "$wt") && [ "$branch" = "$default" ]; then
+    return "$ON_DEFAULT"
   fi
-  printf '%s\t%s' "$top" "$slug"
+  case $branch in
+    feat/?*) slug=${branch#feat/} ;;
+    *)
+      for f in "$wt"/docs/sdlc/*/intent.md; do
+        [ -f "$f" ] || continue
+        [ -z "$slug" ] || { slug=""; return "$NO_FEATURE"; }
+        slug=$(basename "$(dirname "$f")")
+      done
+      [ -n "$slug" ] || return "$NO_FEATURE"
+      ;;
+  esac
+  [ -f "$wt/docs/sdlc/$slug/intent.md" ] || return "$NO_INTENT"
 }
+
+# feature_at for the hook input's cwd, which follows the session, including
+# into a worktree it entered with EnterWorktree.
+hook_feature() { feature_at "$(json_field .cwd)"; }
 
 # Field $2 from the YAML front matter of review file $1; empty when missing.
 review_field() {
@@ -236,10 +245,9 @@ gate_failures() {
 NO_DEFAULT_BRANCH="can't determine the default branch; set origin/HEAD (git remote set-head origin -a) or create main"
 
 # Entry gate parsing shared by build-gate and land-gate. Reads the hook input
-# into INPUT and sets event, args, and the refuse function for skill $1
-# (such as jellison:build), whose refusals start with "$2 refused: ". Returns
-# 1 when the hook is not about that skill, so the caller exits.
-# shellcheck disable=SC2034 # event and args are for the calling hook
+# into INPUT and sets event and the refuse function for skill $1 (such as
+# jellison:build), whose refusals start with "$2 refused: ". Returns 1 when
+# the hook is not about that skill, so the caller exits.
 skill_gate() {
   local name
   INPUT=$(cat)
@@ -247,11 +255,9 @@ skill_gate() {
   case $event in
     UserPromptExpansion)
       name=$(json_field .command_name)
-      args=$(json_field .command_args)
       ;;
     PreToolUse)
       name=$(json_field .tool_input.skill)
-      args=$(json_field .tool_input.args)
       ;;
     *) return 1 ;;
   esac

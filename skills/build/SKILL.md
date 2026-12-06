@@ -15,7 +15,7 @@ Never `cd` out of the worktree during the build: the hooks read where the sessio
 
 ## Start the loop
 
-Create or update `review.md` so it reads `status: building` with an empty `blocked-reason`, and commit it in the worktree. A new file looks like this:
+Do this first, before any other work, including when resuming a blocked or finished build: create or update `review.md` so it reads `status: building` with an empty `blocked-reason`, and commit it in the worktree. A new file looks like this:
 
 ```markdown
 ---
@@ -27,7 +27,7 @@ reviewed:
 ---
 ```
 
-From here a Stop hook holds this session until the build gate passes:
+While `review.md` says `status: building`, a Stop hook holds this session until the build gate passes. Any other status lets the session end, so the same session can go on to land this feature or write the next intent. The gate:
 
 - every criterion in `intent.md` is checked off, each ending in `(verified: <how>)`
 - the worktree is clean
@@ -55,4 +55,4 @@ A criterion marked `(owner checks)` gets its evidence from what you prepared for
 
 When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. `/jellison:build`, run again in the feature's worktree session, resumes it.
 
-When every criterion is verified and the last round came back clean, set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for `/jellison:land`, run in this same worktree session. Mention any judgment call that bends the intent.
+When the build gate passes (every criterion is verified and the last round came back clean), set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for `/jellison:land`, run in this same worktree session. Mention any judgment call that bends the intent.

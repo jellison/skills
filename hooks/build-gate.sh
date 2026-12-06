@@ -11,22 +11,19 @@ set -euo pipefail
 
 skill_gate jellison:build Build || exit 0
 
-repo=$(hook_repo)
-[ -n "$repo" ] || refuse "not inside a git repository."
-default=$(default_branch "$repo") || refuse "$NO_DEFAULT_BRANCH."
+rc=0
+hook_feature || rc=$?
+[ "$rc" -ne "$NOT_GIT" ] || refuse "not inside a git repository."
+default=$(default_branch "$wt") || refuse "$NO_DEFAULT_BRANCH."
 
 enter="Enter the feature's worktree with EnterWorktree (path .claude/worktrees/<slug>), or start Claude there, then run /jellison:build again."
-branch=$(git -C "$repo" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
-[ "$branch" != "$default" ] ||
-  refuse "this session is in $repo on the default branch $default, not in a feature worktree. $enter"
-feature=$(feature_at "$repo") ||
-  refuse "this session is in $repo, which is not a feature worktree (no feat/<slug> branch and not exactly one docs/sdlc/<slug>/intent.md). $enter"
-wt=${feature%%$'\t'*}
-slug=${feature#*$'\t'}
+case $rc in
+  "$ON_DEFAULT") refuse "this session is in $wt on the default branch $default, not in a feature worktree. $enter" ;;
+  "$NO_FEATURE") refuse "this session is in $wt, which is not a feature worktree (no feat/<slug> branch and not exactly one docs/sdlc/<slug>/intent.md). $enter" ;;
+  "$NO_INTENT") refuse "$wt has no docs/sdlc/$slug/intent.md. Write and commit the intent first (/jellison:intent)." ;;
+esac
 
 rel="docs/sdlc/$slug/intent.md"
-[ -f "$wt/$rel" ] ||
-  refuse "$wt has no $rel. Write and commit the intent first (/jellison:intent)."
 git -C "$wt" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1 ||
   refuse "$rel is not committed in $wt. The owner approves the intent by committing it."
 if ! git -C "$wt" diff --quiet HEAD -- "$rel"; then
