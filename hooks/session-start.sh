@@ -19,7 +19,7 @@ guidance='## How features move (jellison plugin)
 
 - In the main session, act as an orchestrator: hand hands-on work (reading code, searching, editing, builds, tests) to background subagents and keep the main session free to talk with the owner. Small, quick requests can be done directly in the main session.
 - Say what you started and why, never predict a running agent'"'"'s results, and summarize each agent'"'"'s findings, because the owner cannot see its report.
-- Any subagent that writes files works in its own worktree, so concurrent writers never share a checkout.
+- Any subagent that writes files works in its own worktree, so concurrent writers never share a checkout. The exception is `/jellison:build`: its subagents work in the feature'"'"'s worktree, where the build session is.
 
 ## Commits
 

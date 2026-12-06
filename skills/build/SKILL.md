@@ -1,7 +1,6 @@
 ---
 name: build
 description: Use when an approved intent.md is committed and the owner says to build it. Runs the implement-review loop until every acceptance criterion holds
-argument-hint: <slug>
 hooks:
   Stop:
     - hooks:
@@ -10,7 +9,9 @@ hooks:
           timeout: 60
 ---
 
-`<slug>` below is the feature's slug, the one the owner named (`$ARGUMENTS`), or the `feat/<slug>` branch you are on. The feature's worktree is the one on `feat/<slug>`, normally `.worktrees/<slug>`. Its intent is `docs/sdlc/<slug>/intent.md` there, and its review state is `docs/sdlc/<slug>/review.md` next to it.
+The build runs in the feature's worktree session: this session must be in the feature's worktree, normally `.claude/worktrees/<slug>` on branch `feat/<slug>`. If it isn't, enter that worktree with the EnterWorktree tool first (the build entry hook refuses the build anywhere else), or have the owner start Claude there. `<slug>` below is that feature's slug, from the `feat/<slug>` branch. Its intent is `docs/sdlc/<slug>/intent.md` in the worktree, and its review state is `docs/sdlc/<slug>/review.md` next to it.
+
+Never `cd` out of the worktree during the build: the hooks read where the session is to know which feature to gate. Subagents you start work in this same worktree; don't give them worktrees of their own.
 
 ## Start the loop
 
@@ -37,14 +38,14 @@ When it holds the session, its message names what is missing and the next review
 
 ## Loop until it passes
 
-1. **Implement** through subagents working in the feature worktree. Commit as you go.
+1. **Implement** through subagents working in this worktree. Commit as you go.
 2. **Verify** each criterion, then check it off with its evidence.
 3. **Review** in rounds. Before each round, take its range and floor from `round` and `round-start` in `review.md`:
    - **Round 1** reviews the whole branch, `<base>...HEAD` where `<base>` is the default branch, with no floor. Fix every finding.
    - **Round 2** reviews `<round-start>..HEAD` with `--min nice-to-have`.
    - **Round 3 and later** review `<round-start>..HEAD` with `--min critical`.
 
-   The loop ends when a round returns nothing at or above its floor. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill from inside the worktree on that range and floor. The skill forks its own subagent, so the lens reports stay out of this session; invoke it directly. Start fixer subagents for what it returns; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
+   The loop ends when a round returns nothing at or above its floor. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. The skill forks its own subagent, so the lens reports stay out of this session; invoke it directly. Start fixer subagents for what it returns; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
    - After a round with findings at or above its floor, set `round` to the next number and `round-start` to the HEAD that round reviewed.
    - When a round returns nothing at or above its floor, set `reviewed` to the HEAD it reviewed, set `round` back to 1, clear `round-start`, and commit.
 
@@ -52,6 +53,6 @@ When it holds the session, its message names what is missing and the next review
 
 A criterion marked `(owner checks)` gets its evidence from what you prepared for the owner to check, such as `(verified: ready for the owner to open X and confirm Y)`.
 
-When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. `/jellison:build <slug>` resumes it.
+When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. `/jellison:build`, run again in the feature's worktree session, resumes it.
 
-When every criterion is verified and the last round came back clean, set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for `/jellison:land`. Mention any judgment call that bends the intent.
+When every criterion is verified and the last round came back clean, set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for `/jellison:land`, run in this same worktree session. Mention any judgment call that bends the intent.

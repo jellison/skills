@@ -12,10 +12,12 @@ Interview the owner relentlessly until you reach a shared understanding. Map thi
 When the interview is about a change to this repository, pick a short kebab-case slug for it and create the feature's worktree from the main checkout (the first path in `git worktree list`):
 
 ```bash
-git worktree add -b feat/<slug> .worktrees/<slug> <default-branch>
+git worktree add .claude/worktrees/<slug> -b feat/<slug> <default-branch>
 ```
 
-The session context names the default branch. A worktree inside the main checkout shows up as untracked `.worktrees/` in its `git status`, so keep it out: unless `git check-ignore -q .worktrees/<slug>` already succeeds, add a `.worktrees/` line to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Add the line with your Read and Edit tools (or Write, if the file does not exist yet). That is a file edit, not a shell command: don't append with `echo` or a redirect. The intent goes at `.worktrees/<slug>/docs/sdlc/<slug>/intent.md`.
+The session context names the default branch. Then enter the worktree with the EnterWorktree tool, giving it the worktree's absolute path. From here on this session works in the feature's worktree, and `/jellison:build` and `/jellison:land` run in it too: the hooks take the feature from where the session is. Write the intent at `docs/sdlc/<slug>/intent.md` inside the worktree.
+
+A worktree inside the main checkout shows up as untracked `.claude/worktrees/` in the main checkout's `git status`, so keep it out: unless `git check-ignore -q .claude/worktrees/<slug>` already succeeds, add a `.claude/worktrees/` line to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Add the line with your Read and Edit tools (or Write, if the file does not exist yet). That is a file edit, not a shell command: don't append with `echo` or a redirect.
 
 When the interview is not about a change to a repository, skip this. The intent then lives in the chat only.
 
@@ -60,6 +62,6 @@ The intent's Constraints must say who uses the result and how exposed it is, suc
 
 Acceptance criteria are checkboxes, one observable outcome each, with no test names. Mark one the owner must check in person with `(owner checks)`.
 
-When the owner approves, fold in any change from their reply, commit `intent.md` on the feature branch (`git -C .worktrees/<slug> add docs/sdlc/<slug>/intent.md`, then commit), and stop. The commit is the approval. It does not start the build; `/jellison:build <slug>` does.
+When the owner approves, fold in any change from their reply, commit `intent.md` on the feature branch (`git add docs/sdlc/<slug>/intent.md`, then commit, from the worktree this session is in), and stop. The commit is the approval. It does not start the build; `/jellison:build`, run in this same worktree session, does.
 
 Adapted from Matt Pocock's `grilling` skill (https://github.com/mattpocock/skills), MIT licensed.

@@ -1,7 +1,7 @@
 ---
 name: land
 description: Use when the owner asks to land a finished feature, onto a local branch or through a pull request. Rebases, verifies, squashes it to one commit without its docs/sdlc files, then fast-forwards the branch or pushes and opens the PR
-argument-hint: "<branch> | pr [base]  [slug]"
+argument-hint: "<branch> | pr [base]"
 disable-model-invocation: true
 ---
 
@@ -11,18 +11,18 @@ Land a finished feature. The arguments are `$ARGUMENTS`:
 - **`pr [base]`**: land through a pull request onto `base`, the default branch when left out. The feature is pushed as one commit to `origin` and a PR is opened. The worktree stays for follow-ups.
 - **Nothing**: ask the owner which of the two they want, and wait.
 
-A slug among the arguments names the feature. Otherwise it is the `feat/<slug>` branch you are on, or the only feature in flight; if that is unclear, ask. The feature's worktree is the one on `feat/<slug>`, and the main checkout is the first path in `git worktree list`. A hook let this skill start only because a passing review covers the feature's current code.
+Land runs in the feature's worktree session, the same one that built it: the feature is the one checked out where this session is, normally `.claude/worktrees/<slug>` on `feat/<slug>`, and the land entry hook refuses anywhere else. If the session is not there, enter the worktree with the EnterWorktree tool first. The main checkout is the first path in `git worktree list`. A hook let this skill start only because a passing review covers the feature's current code.
 
 ## Check the destination first
 
-- **Local**: the main checkout must already be on `<branch>` with no uncommitted changes to tracked files. If it isn't, stop and tell the owner what to switch or commit; don't change the main checkout's branch yourself.
+- **Local**: the main checkout must already be on `<branch>` with no uncommitted changes to tracked files. Check it with `git -C <main-checkout> status` without leaving the worktree. If it isn't ready, stop and tell the owner what to switch or commit; don't change the main checkout's branch yourself.
 - **PR**: `git remote get-url origin` must succeed. If there is no `origin` remote, stop and say so plainly. `gh` must be installed and signed in (`gh auth status`). Run `git fetch origin`; the target is `origin/<base>`.
 
 Below, `<onto>` is `<branch>` for a local land and `origin/<base>` for a PR.
 
 ## Land it
 
-Work in the feature worktree.
+Do steps 1 to 6 in the feature worktree, where this session already is. Don't `cd` out of it.
 
 1. **Rebase while `docs/sdlc` is still there.** Note the current HEAD, then `git rebase <onto>`. On conflicts, resolve them, `git add` the files, and `git rebase --continue`. Keep a list of the files you resolved.
 2. **Run the repository's checks**: the tests, linters, and builds its README, `CLAUDE.md`, or CI configuration name. Fix what fails and commit each fix as a new commit.
@@ -40,8 +40,10 @@ Work in the feature worktree.
    If nothing is staged after the `git rm`, stop: the feature has no change outside its docs. `git log --oneline <onto>..HEAD` must now show exactly one commit.
 
 7. **Finish.**
-   - **Local**: from the main checkout, `git merge --ff-only feat/<slug>`. If it refuses because `<branch>` moved, go back to step 1. Then remove the worktree and the branch: find the feature worktree's path in `git worktree list` (the one on `feat/<slug>`), then `git worktree remove <path>` and `git branch -D feat/<slug>`. Report the new commit on `<branch>`.
-   - **PR**: `git push -u origin feat/<slug>`. If `origin` already has `feat/<slug>` with other history, stop and ask the owner; never force-push. Write the PR body to a temporary file from the saved intent, for a reviewer who will not open the code:
+   - **Local**: note the worktree's path (`git rev-parse --show-toplevel`), then leave it with the ExitWorktree tool and `action: "keep"`. The session is now back in the main checkout. There, `git merge --ff-only feat/<slug>`. If it refuses because `<branch>` moved, enter the worktree again with EnterWorktree and go back to step 1. Once the fast-forward succeeds, remove the worktree and the branch from the main checkout: `git worktree remove <path>` and `git branch -D feat/<slug>`. Report the new commit on `<branch>`.
+
+     Never remove the worktree while the session is still in it. ExitWorktree only leaves a worktree this session entered with EnterWorktree; when the owner started Claude in the worktree, it reports that no worktree session is active. Then run the fast-forward as `git -C <main-checkout> merge --ff-only feat/<slug>`, leave the worktree and branch in place, and give the owner the cleanup command to run after this session ends: `git worktree remove <path> && git branch -D feat/<slug>`, from the main checkout.
+   - **PR**: from the worktree, `git push -u origin feat/<slug>`. If `origin` already has `feat/<slug>` with other history, stop and ask the owner; never force-push. Write the PR body to a temporary file from the saved intent, for a reviewer who will not open the code:
      - **Why**: the problem, as a paragraph.
      - **What changes**: behavior before and after, and the design choices worth a reviewer's opinion, as a paragraph.
      - **Risk**: breaking changes, migrations, configuration, rollout. Leave it out when there are none.
@@ -49,4 +51,4 @@ Work in the feature worktree.
 
      Name behavior, not files or functions. Then `gh pr create --base <base> --head feat/<slug> --title "<commit subject>" --body-file <body-file>`, and report the PR URL.
 
-     The worktree stays. Review follow-ups are new commits on `feat/<slug>`, pushed with a plain `git push`; never force-push. After the PR merges, the owner cleans up with `git worktree remove <path> && git branch -D feat/<slug>`, where `<path>` is the worktree on `feat/<slug>` in `git worktree list`.
+     The worktree stays, and so does the session in it. Review follow-ups are new commits on `feat/<slug>`, pushed with a plain `git push`; never force-push. After the PR merges, the owner cleans up from the main checkout with `git worktree remove .claude/worktrees/<slug> && git branch -D feat/<slug>`.
