@@ -67,34 +67,6 @@ worktrees() {
     END { if (p != "") print p "\t" b }'
 }
 
-# The worktree holding feature $1, given the output of worktrees as $2: the
-# one on feat/<slug>, else any worktree whose checkout has
-# docs/sdlc/<slug>/intent.md.
-feature_worktree() {
-  local slug=$1 list=$2 path branch
-  while IFS=$'\t' read -r path branch; do
-    [ "$branch" = "feat/$slug" ] && [ -d "$path" ] && { printf '%s' "$path"; return 0; }
-  done <<<"$list"
-  while IFS=$'\t' read -r path branch; do
-    [ -n "$path" ] && [ -f "$path/docs/sdlc/$slug/intent.md" ] && { printf '%s' "$path"; return 0; }
-  done <<<"$list"
-  return 1
-}
-
-# Every feature in the worktrees listed in $1 (the output of worktrees), one
-# "<slug>\t<worktree>\t<branch>" line each.
-features() {
-  local path branch f slug
-  while IFS=$'\t' read -r path branch; do
-    [ -n "$path" ] && [ -d "$path/docs/sdlc" ] || continue
-    for f in "$path"/docs/sdlc/*/intent.md; do
-      [ -f "$f" ] || continue
-      slug=$(basename "$(dirname "$f")")
-      printf '%s\t%s\t%s\n' "$slug" "$path" "$branch"
-    done
-  done <<<"$1"
-}
-
 # Return codes of feature_at and hook_feature.
 # shellcheck disable=SC2034 # used by the hooks that source this file
 NOT_GIT=1 NO_FEATURE=2 ON_DEFAULT=3 NO_INTENT=4
@@ -105,7 +77,8 @@ NOT_GIT=1 NO_FEATURE=2 ON_DEFAULT=3 NO_INTENT=4
 # A checkout on the default branch is never a feature. Returns 0 when the
 # feature's intent.md exists, else NOT_GIT, ON_DEFAULT, NO_FEATURE (no feat/
 # branch and no intent or several), or NO_INTENT (a feat/<slug> branch with no
-# docs/sdlc/<slug>/intent.md).
+# docs/sdlc/<slug>/intent.md). It sets the globals wt and slug, so call it
+# through command substitution only when the caller wants a subshell.
 feature_at() {
   local branch default f
   wt="" slug=""
