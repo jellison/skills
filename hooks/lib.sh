@@ -3,10 +3,14 @@
 # on its own.
 #
 # A feature is a slug with an intent at docs/sdlc/<slug>/intent.md, usually in
-# a worktree at .worktrees/<slug> on branch feat/<slug>. Its review state lives
-# next to the intent in review.md, whose YAML front matter holds status,
-# blocked-reason, round, round-start, and reviewed. Hooks find a feature from
-# those files and the repository's worktrees, so a worktree made by hand works.
+# a worktree at .claude/worktrees/<slug> on branch feat/<slug>. Its review
+# state lives next to the intent in review.md, whose YAML front matter holds
+# status, blocked-reason, round, round-start, and reviewed.
+#
+# The session that works on a feature is in the feature's worktree: Claude
+# entered it with EnterWorktree, or the owner started Claude there. The gates
+# take the feature from the hook input's cwd, which follows the session, so
+# there is no slug to pass and no state to keep.
 
 # Path spec that leaves feature docs out of a diff.
 NOT_DOCS=(-- . ':(exclude)docs/sdlc')
@@ -16,20 +20,14 @@ json_field() { jq -r "$1 // \"\"" <<<"$INPUT"; }
 # Top level of the work tree that contains $1, or nothing.
 toplevel() { git -C "$1" rev-parse --show-toplevel 2>/dev/null || true; }
 
-# The repository the hook acts on: the one around the hook's cwd, else the one
-# the session started in.
+# The repository around the hook's cwd, or nothing. The cwd follows the
+# session, including into a worktree it entered with EnterWorktree.
 hook_repo() {
-  local cwd top
+  local cwd
   cwd=$(json_field .cwd)
-  top=""
-  [ -n "$cwd" ] && [ -d "$cwd" ] && top=$(toplevel "$cwd")
-  if [ -z "$top" ] && [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -d "$CLAUDE_PROJECT_DIR" ]; then
-    top=$(toplevel "$CLAUDE_PROJECT_DIR")
-  fi
-  printf '%s' "$top"
+  [ -n "$cwd" ] && [ -d "$cwd" ] && toplevel "$cwd"
+  return 0
 }
-
-common_dir() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
 
 # The default branch's name: origin/HEAD, else the first of main, master, and
 # trunk that exists locally or on origin.
@@ -104,6 +102,27 @@ branch_slug() {
   local b
   b=$(git -C "$1" symbolic-ref --quiet --short HEAD 2>/dev/null) || return 1
   case $b in feat/?*) printf '%s' "${b#feat/}" ;; *) return 1 ;; esac
+}
+
+# The feature checked out where directory $1 is, as "<top-level>\t<slug>":
+# the slug of a feat/<slug> branch, else of the one docs/sdlc/*/intent.md in
+# that checkout. Fails when $1 is not in a git checkout, or when the checkout
+# is on no feat/ branch and holds no intent or several.
+feature_at() {
+  local top slug f
+  [ -n "$1" ] && [ -d "$1" ] || return 1
+  top=$(toplevel "$1")
+  [ -n "$top" ] || return 1
+  if ! slug=$(branch_slug "$top"); then
+    slug=""
+    for f in "$top"/docs/sdlc/*/intent.md; do
+      [ -f "$f" ] || continue
+      [ -z "$slug" ] || return 1
+      slug=$(basename "$(dirname "$f")")
+    done
+    [ -n "$slug" ] || return 1
+  fi
+  printf '%s\t%s' "$top" "$slug"
 }
 
 # Field $2 from the YAML front matter of review file $1; empty when missing.
@@ -210,39 +229,6 @@ gate_failures() {
     head=$(git -C "$wt" rev-parse --short=12 HEAD)
     echo "no passing review covers HEAD $head: finish the review rounds, then record 'reviewed' in docs/sdlc/$slug/review.md. $(next_round "$wt" "$slug" "$base")"
   fi
-}
-
-# Where a build session records which feature it holds: a file named for the
-# session, outside any repository, so a session that later works in another
-# repository still finds it. Line 1 is the repository's git common dir, line 2
-# the slug. Keyed by session, so parallel sessions don't hold each other, and
-# kept in a per-user directory. Prints nothing and fails when the session id
-# is unusable or the directory can't be made ours.
-session_marker() {
-  local id dir
-  id=$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_')
-  case $id in '' | . | ..) return 1 ;; esac
-  dir=$(marker_dir) || return 1
-  printf '%s/%s' "$dir" "$id"
-}
-
-# The path of the per-user directory for session markers.
-marker_dir_path() {
-  local tmp="${TMPDIR:-/tmp}"
-  printf '%s/jellison-build-%s' "${tmp%/}" "$(id -u)"
-}
-
-# The per-user directory for session markers, created mode 700 if missing.
-# Fails when it exists but isn't ours, is a symlink, or can't be locked down.
-marker_dir() {
-  local dir
-  dir=$(marker_dir_path)
-  if [ ! -d "$dir" ]; then
-    (umask 077 && mkdir -p "$dir") 2>/dev/null || return 1
-  fi
-  [ -O "$dir" ] && [ ! -L "$dir" ] || return 1
-  chmod 700 "$dir" 2>/dev/null || return 1
-  printf '%s' "$dir"
 }
 
 # The message for a refused default-branch lookup.

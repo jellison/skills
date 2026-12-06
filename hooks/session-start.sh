@@ -11,9 +11,9 @@ INPUT=$(cat)
 
 guidance='## How features move (jellison plugin)
 
-- `/jellison:intent` interviews the owner and ends in `docs/sdlc/<slug>/intent.md`, committed on branch `feat/<slug>` in the worktree `.worktrees/<slug>`. The commit is the approval.
-- `/jellison:build <slug>` runs the implement-review loop. A hook holds that session until every acceptance criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. Review state lives in `docs/sdlc/<slug>/review.md`.
-- `/jellison:land <branch> [slug]` or `/jellison:land pr [base] [slug]` squashes the feature to one commit without `docs/sdlc` and fast-forwards the branch or opens a pull request. Only the owner starts it.
+- `/jellison:intent` interviews the owner and ends in `docs/sdlc/<slug>/intent.md`, committed on branch `feat/<slug>` in the worktree `.claude/worktrees/<slug>`. It creates that worktree and enters it with EnterWorktree. The commit is the approval.
+- `/jellison:build` runs the implement-review loop in the feature'"'"'s worktree session: enter the worktree with EnterWorktree first (or start Claude there), and never `cd` out of it while building. The hooks take the feature from where the session is. A hook holds that session until every acceptance criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. Review state lives in `docs/sdlc/<slug>/review.md`.
+- `/jellison:land <branch>` or `/jellison:land pr [base]`, from the same worktree session, squashes the feature to one commit without `docs/sdlc` and fast-forwards the branch or opens a pull request. Only the owner starts it.
 
 ## Working style
 
@@ -51,15 +51,15 @@ if [ -n "$repo" ]; then
     if [ -z "$status" ]; then
       status=intent
       if git -C "$wt" ls-files --error-unmatch -- "docs/sdlc/$slug/intent.md" >/dev/null 2>&1; then
-        next="approved; \`/jellison:build $slug\` starts it"
+        next="approved; \`/jellison:build\` in its worktree starts it"
       else
         next="being written; committing it is the approval"
       fi
     else
       case $status in
-        building) next="\`/jellison:build $slug\` resumes the loop" ;;
-        blocked) next="blocked: \"$(review_field "$review" blocked-reason | clean_text 200)\"; \`/jellison:build $slug\` resumes" ;;
-        done) next="ready for \`/jellison:land\`" ;;
+        building) next="\`/jellison:build\` in its worktree resumes the loop" ;;
+        blocked) next="blocked: \"$(review_field "$review" blocked-reason | clean_text 200)\"; \`/jellison:build\` in its worktree resumes" ;;
+        done) next="ready for \`/jellison:land\` from its worktree" ;;
         *) next="" ;;
       esac
     fi

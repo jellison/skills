@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Stop gate for a build session. Declared in the build skill's front matter,
 # so only a session that ran /jellison:build ever runs it. Holds the session
-# until the build gate passes for the feature that session started.
+# until the build gate passes for the feature checked out where the session
+# is: the hook input's cwd, which follows the session into the worktree it
+# entered. Anywhere else (no feature there) it lets the session end.
 #
 # It steps aside when the feature's review.md says status: blocked, and while
 # background tasks are running, because their notifications wake the session
@@ -20,21 +22,11 @@ running=$(jq '[.background_tasks // [] | .[]
   | length' <<<"$INPUT")
 [ "$running" -eq 0 ] || exit 0
 
-session=$(json_field .session_id)
-[ -n "$session" ] || exit 0
-marker=$(session_marker "$session") || exit 0
-[ -f "$marker" ] || exit 0
-# The marker names the repository, so this works wherever the session's cwd is.
-repo=$(sed -n 1p "$marker")
-slug=$(sed -n 2p "$marker")
-
-# The feature is gone (landed, its worktree or repository removed): nothing to
-# hold.
-if [ -z "$slug" ] || [ ! -d "$repo" ] ||
-  ! wt=$(feature_worktree "$repo" "$slug") || [ ! -f "$wt/docs/sdlc/$slug/intent.md" ]; then
-  rm -f "$marker"
-  exit 0
-fi
+feature=$(feature_at "$(json_field .cwd)") || exit 0
+wt=${feature%%$'\t'*}
+slug=${feature#*$'\t'}
+# The intent is gone (a land squashed it away): nothing to hold.
+[ -f "$wt/docs/sdlc/$slug/intent.md" ] || exit 0
 
 review="$wt/docs/sdlc/$slug/review.md"
 [ "$(review_field "$review" status)" != blocked ] || exit 0
@@ -46,7 +38,6 @@ if ! base=$(base_ref "$wt"); then
 fi
 out=$(gate_failures "$wt" "$slug" "$base")
 if [ -z "$out" ]; then
-  rm -f "$marker"
   [ -z "$note" ] || jq -n --arg m "Build gate for '$slug' passed. $note" '{systemMessage: $m}'
   exit 0
 fi
