@@ -11,7 +11,7 @@ A Claude Code plugin for taking a change from an agreed intent to a reviewed, la
 
 ## Requirements
 
-- Claude Code, tested with 2.1.337. It needs at least 2.1.218, the first release where a forked skill honors `background: false`. The changelog does not date the `UserPromptExpansion` hook event, so on an older release the skills may run without their entry gates.
+- Claude Code, tested with 2.1.337. It needs at least 2.1.218, the first release where a forked skill honors `background: false`. The worktree flow needs features that are all older than that: ExitWorktree (2.1.72), EnterWorktree's `path` for an existing worktree (2.1.105), switching worktrees mid-session (2.1.157), and entering worktrees under `.claude/worktrees/` without a prompt (2.1.206). The changelog dates neither the `UserPromptExpansion` hook event nor hooks receiving the worktree as `cwd` after EnterWorktree, so those are tested on 2.1.337 only; on an older release the skills may run without their entry gates, or the gates may not see the feature.
 - macOS or Linux
 - bash, git 2.31 or later, and jq
 - `gh`, signed in, only for reviewing pull requests and for `/jellison:land pr`
