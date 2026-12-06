@@ -10,9 +10,7 @@
 # end, so the same session can write a new feature's intent or land a finished
 # one without being pushed back into a build. It also steps aside while
 # background tasks are running, because their notifications wake the session
-# again. When the session is in no feature at all but some feature worktree in
-# the repository is mid-build, it lets the session end with a notice that it
-# may have drifted out of that worktree.
+# again. When the session is in no feature at all, it lets the session end.
 #
 # Claude Code itself ends a run of stop-hook continuations after a cap
 # (eight by default, reset by each tool call), so stop_hook_active needs no
@@ -29,26 +27,9 @@ running=$(jq '[.background_tasks // [] | .[]
   | length' <<<"$INPUT")
 [ "$running" -eq 0 ] || exit 0
 
-rc=0
-hook_feature || rc=$?
-case $rc in
-  0) ;;
-  "$NO_FEATURE" | "$ON_DEFAULT")
-    building=""
-    while IFS=$'\t' read -r fslug fwt _; do
-      # The session's own checkout is no place to send it back to.
-      [ -n "$fslug" ] && [ "$fwt" != "$wt" ] || continue
-      [ "$(review_field "$fwt/docs/sdlc/$fslug/review.md" status)" = building ] || continue
-      building+="${building:+, }'$fslug' in $fwt"
-    done < <(features "$(worktrees "$wt")")
-    [ -z "$building" ] ||
-      jq -n --arg m "Build stop gate: this session is in $wt, not the feature's worktree (still building: $building); re-enter it with EnterWorktree if the build isn't finished." '{systemMessage: $m}'
-    exit 0
-    ;;
-  # NO_INTENT: a feat/ branch whose intent is gone, because a land squashed
-  # docs/sdlc away. Nothing to hold.
-  *) exit 0 ;;
-esac
+# Outside a feature (not git, no feature, the default branch, or a feat/
+# branch whose intent a land squashed away) there is nothing to hold.
+hook_feature || exit 0
 
 review="$wt/docs/sdlc/$slug/review.md"
 [ "$(review_field "$review" status)" = building ] || exit 0

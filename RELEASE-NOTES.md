@@ -10,6 +10,6 @@
 - Feature worktrees live at `.claude/worktrees/<slug>` on `feat/<slug>`. `intent` creates the worktree and enters it with EnterWorktree, and `build` and `land` run in that same session. The hooks read the feature from the session's working directory, so neither skill takes a slug and no state is kept outside the repository.
 - `build` refuses to start outside a feature's worktree, on the default branch, or when the default branch can't be found.
 - A local `land` leaves the worktree with ExitWorktree, then fast-forwards, removes the worktree, and deletes the branch with `git -C <main-checkout>`, by the worktree's real path.
-- The build stop gate holds a session only while the feature's `review.md` says `status: building`, so the same session can land the feature or write the next intent. A session that drifted out of a building worktree gets a notice to re-enter it.
+- The build stop gate holds a session only while the feature's `review.md` says `status: building`, so the same session can land the feature or write the next intent.
 - Acceptance criteria may wrap over several lines; `(verified: ...)` can sit on any line of the criterion.
 - Feature state lives in `docs/sdlc/<slug>/intent.md` and `review.md` on the feature branch; no CLI and no registration step.
