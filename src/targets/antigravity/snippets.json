@@ -1,0 +1,17 @@
+{
+  "intent": {
+    "worktree_create": "Create the worktree on `feat/<slug>` from `<default-branch>` with `git worktree add -b feat/<slug> <worktree-path> <default-branch>`. Run the interview from the current session and direct file edits and `git -C <worktree-path>` commands to the new worktree by absolute path.",
+    "post_approval": "Give the owner the exact command to start an Antigravity session in the new worktree (`cd <absolute-worktree> && agy`) and invoke `/jellison:build` there."
+  },
+  "build": {
+    "entry_check": "\n\nFirst run the installed plugin's `../../hooks/build-gate.sh --check`, resolving the script relative to this SKILL.md and leaving the command's working directory at the session root. Run it on every invocation, including when you selected the skill from the owner's request. If it fails, relay its reason and stop before editing anything.",
+    "session_tracking": "Include `agy-session: <conversationId>` in the front matter (using this session's conversation ID from `<user_information>` or the startup context), and remove any previous `codex-session` field. The plugin uses `agy-session` to run its Stop gate only for the session doing the build. Invoke implementation and fixer subagents with `Workspace: \"inherit\"`."
+  },
+  "land": {
+    "leave_worktree": "     **Leave and clean up the worktree.** An Antigravity session cannot move its own workspace root out of a linked worktree while running, and you must never remove the worktree while this session is still in it. Report the landed commit on `<branch>`, leave the worktree and branch in place, and give the owner the exact cleanup command to run after exiting this session: `git -C <main-checkout> worktree remove <worktree-path> && git -C <main-checkout> branch -D <feature-branch>`."
+  },
+  "review": {
+    "isolation_note": "The invoking session coordinates the review (or delegates coordination to a `self` subagent to keep the main context clean).",
+    "reviewer_dispatch": "Read the shared reviewer brief from `review-lens.md` beside this SKILL.md, then register a read-only subagent type once with `define_subagent` (`Name: \"review-lens\"`, `EnableWriteTools: false`, and that brief as `SystemPrompt`). Launch one `invoke_subagent` call per lens in parallel (`TypeName: \"review-lens\"`, `Workspace: \"inherit\"`, and a distinct `Role` naming the lens). Wait for every subagent message before merging."
+  }
+}

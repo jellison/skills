@@ -1,0 +1,17 @@
+{
+  "intent": {
+    "worktree_create": "Create the worktree on `feat/<slug>` from `<default-branch>` the usual way. Run the interview from the current session and direct file edits and git commands to the new worktree by absolute path.",
+    "post_approval": "Give the owner the exact `/cd <absolute-worktree>` command to enter the worktree in this session, or `codex -C <absolute-worktree>` to start a new session there. They can then invoke `$jellison:build`."
+  },
+  "build": {
+    "entry_check": "\n\nIn the main Codex session, first run the installed plugin's `../../hooks/build-gate.sh --check`, resolving the script relative to this SKILL.md and leaving the command's working directory at the session root. Run it on every invocation, including when you selected the skill from the owner's request. If it fails, relay its reason and stop before editing anything.",
+    "session_tracking": "Include the `codex-session` line printed by the entry check in the front matter, and remove any previous `agy-session` field. The plugin uses `codex-session` to run its Stop gate only for the session doing the build."
+  },
+  "land": {
+    "leave_worktree": "     **Leave the worktree.** A shell `cd` lasts for one command only. Report the landed commit, give the owner the exact `/cd <main-checkout>` command, and ask them to say “finish cleanup” there. On that turn, check with `pwd` that the session root is the main checkout and that `<worktree-path>` is still on `<feature-branch>` at the landed commit.\n\n     Once the session is out, remove the worktree and the branch: `git -C <main-checkout> worktree remove <worktree-path>` and `git -C <main-checkout> branch -D <feature-branch>`. Report the new commit on `<branch>`.\n\n     Never remove the worktree while the session is still in it. If the owner ends the session before running `/cd`, leave the worktree and branch in place and give them the cleanup command: `git -C <main-checkout> worktree remove <worktree-path> && git -C <main-checkout> branch -D <feature-branch>`."
+  },
+  "review": {
+    "isolation_note": "The invoking session coordinates the review.",
+    "reviewer_dispatch": "Use native subagents when their sandbox is read-only. Otherwise launch a read-only Codex CLI worker for each lens. Write each worker's prompt in the scratch directory. Include the shared reviewer brief from `review-lens.md` beside this SKILL.md, the lens path, and the inputs below. For a CLI worker, run `codex exec --ephemeral --sandbox read-only -c 'approval_policy=\"never\"' -C \"<root>\" -o \"<dir>/<lens>-report.md\" - < \"<dir>/<lens>-prompt.md\"`. Give each worker only its lens assignment. Limit workers to local file reads and searches. Keep these sessions independent and collect their final reports from the scratch directory."
+  }
+}

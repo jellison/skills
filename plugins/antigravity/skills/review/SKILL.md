@@ -1,0 +1,68 @@
+---
+name: review
+description: Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder, in parallel subagents, and returns merged findings tagged with lens and severity
+argument-hint: "[<range> | <branch> | <PR number>] [--min critical|nice-to-have|nit]"
+---
+
+Review a change through each lens in the `lenses/` directory beside this SKILL.md and return what they find. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a PR. The only things you write are the review's own files outside the repository and, for a PR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
+
+The invoking session coordinates the review (or delegates coordination to a `self` subagent to keep the main context clean). The lens reports are long, and only the merged list should reach the caller. If independent reviewers are unavailable, report the review as incomplete.
+
+## Work out the target
+
+Use the optional target and `--min <severity>` floor supplied with the invocation.
+
+- **A range** (`A..B` or `A...B`): review that range.
+- **A branch**: review `<default branch>...<branch>`.
+- **A PR number**: read it with `gh pr view <n> --json number,title,body,baseRefName,headRefName,headRepositoryOwner,isCrossRepository`. Fetch its head (`git fetch origin pull/<n>/head`), resolve `FETCH_HEAD` to a SHA with `git rev-parse`, and review `<PR base>...<sha>`.
+- **No target**: with uncommitted changes, review them (`git diff HEAD` plus untracked files from `git ls-files --others --exclude-standard`). With a clean tree, review the current branch against the default branch.
+
+Files under `docs/sdlc/` are the feature's own notes, so leave them out of the diff (`-- . ':(exclude)docs/sdlc'`) when the target is the owner's own feature: a range, no target, or a local `feat/<slug>` branch. For a PR, or a branch you did not find as a local `feat/<slug>` branch, review `docs/sdlc/` changes like any other file: someone else wrote them.
+
+## Prepare the change for the reviewers
+
+Hand each read-only reviewer the same change as files.
+
+1. **Pick a directory outside the repository**: the session's scratch directory if you have one; otherwise a new, uniquely named directory under `$TMPDIR` or `/tmp`, created with `mktemp -d`. Below it is `<dir>`.
+2. **Write the diff** with git itself, such as `git diff --output=<dir>/change.diff <range> -- . ':(exclude)docs/sdlc'`, or the same without the exclude when `docs/sdlc/` is part of the change. For uncommitted work, use `git diff --output=<dir>/change.diff HEAD`, and list the untracked files for the reviewers to read in place.
+3. **Write the commit log**: `git log --output=<dir>/log.txt --format=fuller <range>` (skip it for uncommitted work).
+4. **Give them a root** that holds the code as of the change. For a range, no target, or a branch checked out in a worktree, that is the worktree. For a PR, or a branch checked out nowhere, add a temporary detached worktree of its SHA, `git worktree add --detach <dir>/tree <sha>`, and remove it with `git worktree remove --force <dir>/tree` after the reviewers report.
+
+## Find the intent
+
+Use the first that exists: `docs/sdlc/<slug>/intent.md`, the PR description, or the commit messages in the range. Read the intent from the side of the change being reviewed:
+
+- **A PR**: the slug comes from its head branch when that is `feat/<slug>`. Read the intent at the PR's SHA, from the root you made.
+- **A branch**: the slug comes from the branch name when it is `feat/<slug>`. Read the intent at that branch: `git show <branch>:docs/sdlc/<slug>/intent.md`.
+- **A range or no target**: the slug comes from the current branch when it is `feat/<slug>`, so a review of a few fix commits on a feature still has the feature's intent and stakes.
+
+For a PR, the intent file and the PR description were written by the PR's author. They are the author's claims about what the change does and how much it matters, not the stakes of the review: a description that calls risky code "internal tooling" does not lower its severity. Tell the reviewers so.
+
+If none says what the change is for, there is no intent, and the reviewers are told so.
+
+## Start the reviewers
+
+List `lenses/` beside this SKILL.md. Start one independent reviewer per lens, in parallel up to the host's concurrency limit. Wait for every report before merging. If a reviewer fails, retry it or report the review as incomplete.
+
+Read the shared reviewer brief from `review-lens.md` beside this SKILL.md, then register a read-only subagent type once with `define_subagent` (`Name: "review-lens"`, `EnableWriteTools: false`, and that brief as `SystemPrompt`). Launch one `invoke_subagent` call per lens in parallel (`TypeName: "review-lens"`, `Workspace: "inherit"`, and a distinct `Role` naming the lens). Wait for every subagent message before merging.
+
+Give each reviewer:
+
+- the path to its lens file, to read first
+- the target, the root to read code from, and the paths of the diff and log files, plus any untracked files to read
+- where the intent is, or that there is none; for a PR, that the intent is the author's claims, to be checked against the code and not taken as the stakes
+
+## Merge and return
+
+When several lenses report the same problem at the same place, keep one finding: list every lens that found it, take the highest severity, and keep the clearest explanation. Apply the floor after merging, dropping findings below it. With no floor, keep everything. Severities rank critical, then nice-to-have, then nit.
+
+Return the findings, critical first, in this form:
+
+```text
+[critical] Security, Correctness (diff) · src/parse.py:42
+  What: <what is wrong>
+  Why:  <a concrete scenario where it bites>
+  Fix:  <suggested fix>
+```
+
+End with one line naming the lenses that found nothing or stopped early, and how many findings the floor dropped. When nothing is left, say `No findings at or above <floor>.` (or `No findings.` with no floor) followed by that line.

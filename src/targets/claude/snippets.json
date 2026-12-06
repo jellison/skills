@@ -1,0 +1,17 @@
+{
+  "intent": {
+    "worktree_create": "Call EnterWorktree with name `<slug>`. It creates the worktree in its own folder and enters it, but it names the branch itself and starts it from `origin/<default-branch>` by default. So, inside the new worktree and before changing anything there, run `git branch -m feat/<slug>` and `git reset --hard <default-branch>`.",
+    "post_approval": "They can then run `/jellison:build` in the worktree you entered."
+  },
+  "build": {
+    "entry_check": "",
+    "session_tracking": "Remove any previous `codex-session` or `agy-session` field from the front matter."
+  },
+  "land": {
+    "leave_worktree": "     **Leave the worktree.** Call ExitWorktree with `action: \"keep\"`. Don't use `\"remove\"`: it also deletes the branch by its own rules, and it refuses when the branch has commits the original branch lacks. ExitWorktree does nothing when this session didn't create the worktree with EnterWorktree, so check with a separate `pwd` call; if the session is still inside `<worktree-path>`, run `cd <main-checkout>` in its own Bash call.\n\n     Once `pwd` confirms the session is out, remove the worktree and the branch: `git -C <main-checkout> worktree remove <worktree-path>` and `git -C <main-checkout> branch -D <feature-branch>`. Report the new commit on `<branch>`.\n\n     Never remove the worktree while the session is still in it. If the session can't leave, or the owner ends it first, leave the worktree and branch in place. Tell the owner the land itself is done, and give them the cleanup command to run after this session ends: `git -C <main-checkout> worktree remove <worktree-path> && git -C <main-checkout> branch -D <feature-branch>`."
+  },
+  "review": {
+    "isolation_note": "This skill runs in a fork.",
+    "reviewer_dispatch": "Use foreground `jellison:review-lens` subagents. Each already carries the reviewer brief and has only file-reading tools."
+  }
+}

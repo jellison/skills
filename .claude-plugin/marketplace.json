@@ -1,12 +1,14 @@
 {
   "name": "jellison-plugins",
   "description": "jellison's engineering plugins",
-  "owner": { "name": "jellison" },
+  "owner": {
+    "name": "jellison"
+  },
   "plugins": [
     {
       "name": "jellison",
-      "source": "./",
-      "description": "Engineering skills for Claude Code and Codex, including an intent, build, and land workflow with build and review gates"
+      "source": "./plugins/claude",
+      "description": "Engineering skills for Claude Code, Codex, and Antigravity, including an intent, build, and land workflow with build and review gates"
     }
   ]
 }

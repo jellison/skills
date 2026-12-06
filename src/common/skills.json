@@ -1,0 +1,31 @@
+{
+  "intent": {
+    "description": "Use only when the owner asks to start the SDLC process for a change, plan, or decision, or says yes when you offer it. Do not start it on your own for an ordinary request. A relentless interview that resolves every open branch and ends in an approved intent.md",
+    "argument_hint": "[what to change or decide]",
+    "codex_allow_implicit": true
+  },
+  "build": {
+    "description": "Use when an approved intent.md is committed and the owner says to build it. Runs the implement-review loop until every acceptance criterion holds"
+  },
+  "land": {
+    "description": "Use only when the owner explicitly asks to land the current branch, by command or in conversation. Rebase, verify, and squash the work to one commit, then fast-forward a local branch or open a pull request.",
+    "argument_hint": "<branch> | pr [base]",
+    "codex_allow_implicit": true
+  },
+  "review": {
+    "description": "Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder, in parallel subagents, and returns merged findings tagged with lens and severity",
+    "argument_hint": "[<range> | <branch> | <PR number>] [--min critical|nice-to-have|nit]"
+  },
+  "afk": {
+    "description": "Use when the owner says they are stepping away and wants the session's current task carried forward without them. Keeps making progress unattended, makes informed decisions instead of asking, works around risky steps and gates, and reports its decisions in its final response",
+    "argument_hint": "[what to work on]",
+    "disable_model_invocation": true,
+    "codex_allow_implicit": false
+  },
+  "handoff": {
+    "description": "Use when work in flight must travel to another agent environment, another repository or worktree, a colleague, or a forked side task, and write a portable handoff document for the session that picks it up",
+    "argument_hint": "What will the next session be used for?",
+    "disable_model_invocation": true,
+    "codex_allow_implicit": false
+  }
+}

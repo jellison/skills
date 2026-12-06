@@ -61,10 +61,10 @@ def check(tmp):
     run("codex", "plugin", "marketplace", "add", str(ROOT))
     installation = json.loads(run("codex", "plugin", "add", PLUGIN, "--json"))
     installed = Path(installation["installedPath"])
-    claude_manifest = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
-    assert installation["version"] == claude_manifest["version"]
+    src_manifest = json.loads((ROOT / "src" / "plugin.json").read_text())
+    assert installation["version"] == src_manifest["version"]
     skills, hooks = inventory(env, repo)
-    expected = {"jellison:" + p.parent.name for p in ROOT.glob("skills/*/SKILL.md")}
+    expected = {"jellison:" + p.parent.name for p in (ROOT / "plugins" / "codex").glob("skills/*/SKILL.md")}
     discovered = {
         s["name"] for s in skills["skills"]
         if s["enabled"] and Path(s["path"]).is_relative_to(installed)

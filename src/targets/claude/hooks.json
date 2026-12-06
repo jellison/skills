@@ -1,0 +1,29 @@
+{
+  "description": "Gates and session context for the intent, build, and land flow",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/session-start.sh", "timeout": 30 }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "matcher": "^jellison:build$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/build-gate.sh", "timeout": 30 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Skill$",
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/build-gate.sh", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

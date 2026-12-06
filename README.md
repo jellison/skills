@@ -1,4 +1,4 @@
-# Software engineering skills for Claude Code and Codex
+# Software engineering skills for Claude Code, Codex, and Antigravity
 
 The `jellison` plugin takes a change from an agreed intent to a reviewed commit. Use `intent`, `build`, and `land` together, or run `land` on an existing branch. The other three skills work independently.
 
@@ -20,15 +20,23 @@ codex plugin add jellison@jellison-plugins
 
 Open Codex and use `/hooks` to review and trust the plugin’s SessionStart, UserPromptSubmit, and Stop hooks. Codex skips untrusted hooks. Start a fresh session to get the startup guidance. [Codex hook documentation](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
 
+For **Antigravity**, install the Antigravity bundle from this repository or a local clone.
+
+```bash
+agy plugin install https://github.com/jellison/skills/tree/main/plugins/antigravity
+```
+
+Start a fresh `agy` session after installing so `SessionStart` loads the workflow guidance.
+
 ## Requirements
 
-- Claude Code 2.1.218 or later, or local Codex CLI (tested with 0.174.0).
+- Claude Code 2.1.218 or later, Codex CLI (tested with 0.174.0), or Antigravity CLI (tested with 1.5.25).
 - macOS or Linux with bash, git 2.31 or later, and jq.
 - A signed-in `gh` for reviewing pull requests and landing through a pull request.
 
 ## Skills
 
-Use `/jellison:<skill>` in Claude Code and `$jellison:<skill>` in Codex. For example, `$jellison:review main...HEAD --min critical` reviews the branch for critical findings.
+Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` in Codex. For example, `$jellison:review main...HEAD --min critical` reviews the branch for critical findings.
 
 | Skill | Who starts it | What it does |
 | :- | :- | :- |
@@ -42,12 +50,12 @@ Use `/jellison:<skill>` in Claude Code and `$jellison:<skill>` in Codex. For exa
 ## The SDLC workflow
 
 1. **Agree on the intent.** The agent interviews you in numbered rounds, each question with a recommended answer. It creates a worktree for the feature on branch `feat/<slug>` and writes `docs/sdlc/<slug>/intent.md` there. When you approve, it commits the intent.
-2. **Build in the feature worktree.** Claude Code enters it during the interview. In Codex CLI, use the `/cd <absolute-worktree>` command from the interview or start a fresh session with `codex -C <absolute-worktree>`. Invoke the build skill there. The agent delegates implementation, checks off each criterion with evidence, and reviews the branch. It fixes every finding in the first round. Later rounds review the fixes at a rising severity floor until a round comes back clean.
+2. **Build in the feature worktree.** Claude Code enters the worktree during the interview. In Codex CLI, use the `/cd <absolute-worktree>` command from the interview or start a fresh session with `codex -C <absolute-worktree>`. In Antigravity, start a fresh session in the worktree (`cd <absolute-worktree> && agy`). Invoke the build skill there. The agent delegates implementation, checks off each criterion with evidence, and reviews the branch. It fixes every finding in the first round. Later rounds review the fixes at a rising severity floor until a round comes back clean.
 3. **Land the branch.** The agent rebases the feature, runs the repository’s checks, and squashes the work to one commit, dropping the feature’s `docs/sdlc` files. A local land fast-forwards the target branch. A PR land pushes the feature and opens a pull request.
 
-Both agents use the same feature worktrees and the same `intent.md` and `review.md` files. To pick up a feature later, start either agent in its worktree.
+All three harnesses share the same feature worktrees and the same `intent.md` and `review.md` files. To pick up a feature in a different harness later, start that harness in the feature's worktree.
 
-A local land removes the worktree and feature branch once the session is outside it. In Codex, use `/cd` to return to the main checkout for cleanup. A PR land keeps both for follow-ups. After the PR merges, run this from the main checkout using the path and branch from `git worktree list`.
+A local land removes the worktree and feature branch once the session is outside it. In Codex, use `/cd` to return to the main checkout for cleanup. In Antigravity, exit the worktree session and run the cleanup command `land` prints. A PR land keeps both for follow-ups. After the PR merges, run this from the main checkout using the path and branch from `git worktree list`.
 
 ```bash
 git worktree remove <path> && git branch -D <branch>
@@ -56,6 +64,15 @@ git worktree remove <path> && git branch -D <branch>
 ### Hooks
 
 Session start provides the workflow, subagent guidance, default branch, and features in flight. Build entry checks that the intent is committed, has no pending edits, and includes acceptance criteria. During an active build, the stop gate checks the evidence, worktree, and passing review before the session can finish. A blocked build records why it needs the owner and can be resumed later.
+
+## Contributing
+
+Shared workflow logic, lenses, and skill templates live in `src/common/`. Per-harness manifests, hook adapters, and host-specific snippets live in `src/targets/{claude,codex,antigravity}/`. After editing anything under `src/`, regenerate the committed bundles and marketplace manifests and check that everything stays in sync:
+
+```bash
+python3 scripts/build.py
+python3 scripts/build.py --check
+```
 
 ## License
 

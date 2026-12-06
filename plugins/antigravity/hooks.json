@@ -1,0 +1,13 @@
+{
+  "jellison-sdlc": {
+    "SessionStart": [
+      { "type": "command", "command": "./hooks/session-start.sh", "timeout": 30 }
+    ],
+    "PreInvocation": [
+      { "type": "command", "command": "./hooks/build-gate.sh", "timeout": 30 }
+    ],
+    "Stop": [
+      { "type": "command", "command": "./hooks/stop-gate.sh", "timeout": 60 }
+    ]
+  }
+}

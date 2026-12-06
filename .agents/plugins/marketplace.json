@@ -1,0 +1,20 @@
+{
+  "name": "jellison-plugins",
+  "interface": {
+    "displayName": "jellison plugins"
+  },
+  "plugins": [
+    {
+      "name": "jellison",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    }
+  ]
+}
