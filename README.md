@@ -18,20 +18,22 @@ A Claude Code plugin for taking a change from an agreed intent to a reviewed, la
 
 ## The flow
 
-1. **`/jellison:intent`** interviews you in numbered rounds, each question with a recommended answer, until nothing is left open. It creates a worktree at `.worktrees/<slug>` on branch `feat/<slug>` and writes `docs/sdlc/<slug>/intent.md` there, ending in acceptance criteria. Committing the intent is your approval.
-2. **`/jellison:build <slug>`** implements the intent through subagents, checks off each criterion with its evidence, and reviews the branch in rounds until a review comes back clean. Until then a hook keeps that session from ending.
-3. **`/jellison:land <branch> [slug]`** or **`/jellison:land pr [base] [slug]`** rebases the feature, runs the repository's checks, squashes it to one commit without its `docs/sdlc` files, and either fast-forwards `<branch>` in your main checkout or pushes and opens a pull request.
+1. **`/jellison:intent`** interviews you in numbered rounds, each question with a recommended answer, until nothing is left open. It creates a worktree at `.claude/worktrees/<slug>` on branch `feat/<slug>`, enters it with Claude Code's EnterWorktree tool, and writes `docs/sdlc/<slug>/intent.md` there, ending in acceptance criteria. Committing the intent is your approval.
+2. **`/jellison:build`**, in that same session, implements the intent through subagents, checks off each criterion with its evidence, and reviews the branch in rounds until a review comes back clean. Until then a hook keeps that session from ending.
+3. **`/jellison:land <branch>`** or **`/jellison:land pr [base]`**, still in that session, rebases the feature, runs the repository's checks, squashes it to one commit without its `docs/sdlc` files, and either fast-forwards `<branch>` in your main checkout or pushes and opens a pull request.
 
-Feature state is plain files on the feature branch: `docs/sdlc/<slug>/intent.md` and `docs/sdlc/<slug>/review.md`. The review file's header records the build's `status` (building, blocked, or done), a `blocked-reason`, the review `round` and `round-start`, and the commit a passing review covered (`reviewed`). The hooks find features from these files and your worktrees, so a worktree you made by hand works too.
+The session that works on a feature is in the feature's worktree. Intent puts it there; to pick a feature up later, start Claude in its worktree or ask Claude to enter it. The hooks read the feature from the session's working directory, which Claude Code passes to every hook and which follows the session into a worktree. There is no slug to pass and no hidden state. Entering a worktree under `.claude/worktrees/` doesn't ask for permission.
+
+Feature state is plain files on the feature branch: `docs/sdlc/<slug>/intent.md` and `docs/sdlc/<slug>/review.md`. The review file's header records the build's `status` (building, blocked, or done), a `blocked-reason`, the review `round` and `round-start`, and the commit a passing review covered (`reviewed`). A worktree you made by hand works too: the hooks take the slug from its `feat/<slug>` branch, or from the single `docs/sdlc/<slug>/intent.md` in it.
 
 ## Skills
 
 | Skill | Who starts it | What it does |
 | :- | :- | :- |
 | `/jellison:intent` | you | Interviews you about a change and ends in an approved `intent.md`. Outside a repository, the intent stays in the chat. |
-| `/jellison:build <slug>` | you or Claude | Runs the implement and review loop until every criterion is verified and a review passes. |
+| `/jellison:build` | you or Claude | Runs the implement and review loop in the feature's worktree session until every criterion is verified and a review passes. |
 | `/jellison:review [target] [--min severity]` | you or Claude | Reviews a range, a branch, a pull request number, or uncommitted work. Runs one read-only reviewer per lens file in parallel, each with file-reading tools only, and returns merged findings rated critical, nice-to-have, or nit. |
-| `/jellison:land <branch> [slug]` or `pr [base] [slug]` | you | Lands a finished feature locally or through a pull request. |
+| `/jellison:land <branch>` or `pr [base]` | you | Lands a finished feature locally or through a pull request, from its worktree session. |
 | `/jellison:afk [task]` | you | Keeps working while you are away, makes the calls it can, queues anything risky or irreversible, and never lands. Its notes are in its final response. |
 | `/jellison:handoff [next focus]` | you | Writes a handoff document to a uniquely named file in `/tmp` for another session or person to pick up the work. |
 
@@ -40,16 +42,16 @@ Review rounds go like this: round 1 reviews the whole branch (`<default-branch>.
 ## Hooks
 
 - **Session start** adds the flow above, working guidance, the repository's default branch, and the features in flight to each new session, and again after `/clear` or a compaction.
-- **Build entry** refuses `/jellison:build` until the feature's `intent.md` is committed, unmodified, and has at least one acceptance criterion. It also refuses when it can't find the default branch; set `origin/HEAD` (`git remote set-head origin -a`) or create `main`. It records the build session in a per-user temporary directory, and refuses the build when it can't, since the stop hook would then not hold the session.
-- **Build stop** applies only to a session that ran `/jellison:build`. It holds the session until every criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. It lets the session end when `review.md` says `status: blocked`, or while background tasks are running.
-- **Land entry** refuses `/jellison:land` until a passing review covers the feature's current code and the feature's worktree has no uncommitted changes.
+- **Build entry** refuses `/jellison:build` unless the session is in a feature's worktree and that feature's `intent.md` is committed, unmodified, and has at least one acceptance criterion. Anywhere else it tells Claude to enter the feature's worktree first. It also refuses when it can't find the default branch; set `origin/HEAD` (`git remote set-head origin -a`) or create `main`.
+- **Build stop** applies only to a session that ran `/jellison:build`, and only while that session is in a feature's worktree. It holds the session until every criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. It lets the session end when `review.md` says `status: blocked`, or while background tasks are running.
+- **Land entry** refuses `/jellison:land` unless the session is in a feature's worktree, a passing review covers the feature's current code, and the worktree has no uncommitted changes.
 
 ## After a pull request merges
 
-`/jellison:land pr` leaves the worktree in place for review follow-ups. Once the pull request merges, find the worktree on `feat/<slug>` in `git worktree list` and clean up from the main checkout:
+`/jellison:land pr` leaves the worktree in place for review follow-ups. Once the pull request merges, clean up from the main checkout:
 
 ```bash
-git worktree remove <worktree-path> && git branch -D feat/<slug>
+git worktree remove .claude/worktrees/<slug> && git branch -D feat/<slug>
 ```
 
 ## License
