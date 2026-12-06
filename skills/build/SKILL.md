@@ -9,13 +9,13 @@ hooks:
           timeout: 60
 ---
 
-The build runs in the feature's worktree session: this session must be in the feature's worktree, normally `.claude/worktrees/<slug>` on branch `feat/<slug>`. If it isn't, enter that worktree with the EnterWorktree tool first (the build entry hook refuses the build anywhere else), or have the owner start Claude there. `<slug>` below is that feature's slug, from the `feat/<slug>` branch. Its intent is `docs/sdlc/<slug>/intent.md` in the worktree, and its review state is `docs/sdlc/<slug>/review.md` next to it.
+Build the intent where this session is. The intent is the `docs/sdlc/*/intent.md` in this checkout, and its review state is the `review.md` next to it. If there is no intent here, tell the owner and stop: there is nothing to build.
 
-Never `cd` out of the worktree during the build: the hooks read where the session is to know which feature to gate. Subagents you start work in this same worktree; don't give them worktrees of their own.
+Don't `cd` elsewhere during the build: the hooks read where the session is to know which feature to gate. Subagents you start work here too; don't give them worktrees of their own.
 
 ## Start the loop
 
-Do this first, before any other work, including when resuming a blocked or finished build: create or update `review.md` so it reads `status: building` with an empty `blocked-reason`, and commit it in the worktree. A new file looks like this:
+Do this first, before any other work, including when resuming a blocked or finished build: create or update `review.md` so it reads `status: building` with an empty `blocked-reason`, and commit it. A new file looks like this:
 
 ```markdown
 ---
@@ -38,7 +38,7 @@ When it holds the session, its message names what is missing and the next review
 
 ## Loop until it passes
 
-1. **Implement** through subagents working in this worktree. Commit as you go.
+1. **Implement** through subagents working here. Commit as you go.
 2. **Verify** each criterion, then check it off with its evidence.
 3. **Review** in rounds. Before each round, take its range and floor from `round` and `round-start` in `review.md`:
    - **Round 1** reviews the whole branch, `<base>...HEAD` where `<base>` is the default branch, with no floor. Fix every finding.
@@ -53,6 +53,6 @@ When it holds the session, its message names what is missing and the next review
 
 A criterion marked `(owner checks)` gets its evidence from what you prepared for the owner to check, such as `(verified: ready for the owner to open X and confirm Y)`.
 
-When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. `/jellison:build`, run again in the feature's worktree session, resumes it.
+When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. Running `/jellison:build` again here resumes it.
 
-When the build gate passes (every criterion is verified and the last round came back clean), set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for `/jellison:land`, run in this same worktree session. Mention any judgment call that bends the intent.
+When the build gate passes (every criterion is verified and the last round came back clean), set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for `/jellison:land`. Mention any judgment call that bends the intent.
