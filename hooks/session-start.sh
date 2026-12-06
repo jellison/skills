@@ -12,8 +12,8 @@ INPUT=$(cat)
 guidance='## How features move (jellison plugin)
 
 - `/jellison:intent` interviews the owner and ends in `docs/sdlc/<slug>/intent.md`, committed on branch `feat/<slug>` in the worktree `.claude/worktrees/<slug>`. It creates that worktree and enters it with EnterWorktree. The commit is the approval.
-- `/jellison:build` runs the implement-review loop in the feature'"'"'s worktree session: enter the worktree with EnterWorktree first (or start Claude there), and never `cd` out of it while building. The hooks take the feature from where the session is. The build first sets `status: building` in `docs/sdlc/<slug>/review.md`, and while a build is in progress (that status) a hook holds the session until every acceptance criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. The build sets `status: done` when the gate passes.
-- `/jellison:land <branch>` or `/jellison:land pr [base]`, from the same worktree session, squashes the feature to one commit without `docs/sdlc` and fast-forwards the branch or opens a pull request. Only the owner starts it.
+- `/jellison:build` runs the implement-review loop where the session is; the hooks take the feature from there, so don'"'"'t `cd` away while building. The build first sets `status: building` in the feature'"'"'s `review.md`, and while a build is in progress (that status) a hook holds the session until every acceptance criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. The build sets `status: done` when the gate passes.
+- `/jellison:land <branch>` or `/jellison:land pr [base]`, from the same session, squashes the feature to one commit without `docs/sdlc` and fast-forwards the branch or opens a pull request. Only the owner starts it.
 
 ## Working style
 
