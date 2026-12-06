@@ -1,6 +1,6 @@
 # Software engineering skills for Claude Code
 
-A Claude Code plugin, named `jellison`, for building software with Claude. Three of its skills, intent, build, and land, form a workflow that takes a change from an agreed intent to a reviewed, landed commit. The others, review, afk, and handoff, work on their own in any session.
+A Claude Code plugin, named `jellison`, for building software with Claude. Three of its skills, intent, build, and land, form a workflow that takes a change from an agreed intent to a reviewed, landed commit. Land also works on its own, on any branch. The others, review, afk, and handoff, work on their own in any session.
 
 ## Install
 
@@ -22,7 +22,7 @@ A Claude Code plugin, named `jellison`, for building software with Claude. Three
 | :- | :- | :- |
 | `/jellison:intent` | you | Interviews you about your intent and ends in an approved `intent.md`. Part of the SDLC workflow. |
 | `/jellison:build` | you or Claude | Implements an approved intent and reviews it in rounds until every acceptance criterion holds. Part of the SDLC workflow. |
-| `/jellison:land <branch>` or `pr [base]` | you | Lands a finished feature on a local branch or through a pull request. Part of the SDLC workflow. |
+| `/jellison:land <branch>` or `pr [base]` | you | Lands the current branch on a local branch or through a pull request. The last step of the SDLC workflow, but works on any branch. |
 | `/jellison:review [target] [--min severity]` | you or Claude | Reviews a range, a branch, a pull request number, or uncommitted work. Runs one read-only reviewer per lens in parallel and returns merged findings rated critical, nice-to-have, or nit. |
 | `/jellison:afk [task]` | you | Keeps working while you are away, makes informed decisions instead of waiting for you, and reports them when it finishes. Never lands. |
 | `/jellison:handoff [next focus]` | you | Writes a handoff document to a uniquely named file in `/tmp` for another session to pick up the work. |
@@ -48,7 +48,6 @@ Hooks hold the gates between the steps:
 - **Session start** gives each session the workflow, the default branch, and the features in flight.
 - **Build entry** refuses to start a build without a committed intent that has acceptance criteria.
 - **Build stop** keeps a build session from ending until the work is verified and a review passes.
-- **Land entry** refuses to land until a passing review covers the current code.
 
 ## License
 

@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased
+
+- `land` no longer has an entry gate. It lands whatever branch the session is on, from a linked worktree or the main checkout, with or without `docs/sdlc` files from `intent` and `build`.
+- A local `land` from a linked worktree now cleans up even when the session didn't enter the worktree with EnterWorktree, such as one made with `git worktree add`. It fast-forwards first, then leaves the worktree with ExitWorktree, a `cd` back to the main checkout, or EnterWorktree on the worktree's path followed by ExitWorktree. Only when the owner started Claude inside the worktree does it hand the owner a cleanup command.
+
 ## v0.1.0 (2026-12-05)
 
 - First release of the `jellison` plugin and the `jellison-plugins` marketplace.

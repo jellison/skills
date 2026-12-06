@@ -15,12 +15,6 @@
         "hooks": [
           { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/build-gate.sh", "timeout": 30 }
         ]
-      },
-      {
-        "matcher": "^jellison:land$",
-        "hooks": [
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/land-gate.sh", "timeout": 30 }
-        ]
       }
     ],
     "PreToolUse": [

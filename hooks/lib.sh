@@ -217,7 +217,7 @@ gate_failures() {
 # shellcheck disable=SC2034 # used by the hooks that source this file
 NO_DEFAULT_BRANCH="can't determine the default branch; set origin/HEAD (git remote set-head origin -a) or create main"
 
-# Entry gate parsing shared by build-gate and land-gate. Reads the hook input
+# Entry gate parsing for build-gate. Reads the hook input
 # into INPUT and sets event and the refuse function for skill $1 (such as
 # jellison:build), whose refusals start with "$2 refused: ". Returns 1 when
 # the hook is not about that skill, so the caller exits.
