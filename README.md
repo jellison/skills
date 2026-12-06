@@ -1,6 +1,6 @@
-# jellison
+# Software engineering skills for Claude Code
 
-A set of software-engineering skills for Claude Code. Three of them, intent, build, and land, form a workflow that takes a change from an agreed intent to a reviewed, landed commit. The others, review, afk, and handoff, work on their own in any session.
+A Claude Code plugin, named `jellison`, for building software with Claude. Three of its skills, intent, build, and land, form a workflow that takes a change from an agreed intent to a reviewed, landed commit. The others, review, afk, and handoff, work on their own in any session.
 
 ## Install
 
