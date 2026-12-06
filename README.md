@@ -32,7 +32,7 @@ Use `/jellison:<skill>` in Claude Code and `$jellison:<skill>` in Codex. For exa
 
 | Skill | Who starts it | What it does |
 | :- | :- | :- |
-| `intent [change]` | You | Interviews you and records the acceptance criteria in an approved intent. |
+| `intent [change]` | You, or the agent once you agree | Interviews you and records the acceptance criteria in an approved intent. |
 | `build` | You or the agent | Implements the approved intent, verifies each criterion, and reviews the result in rounds. |
 | `land <branch>` or `land pr [base]` | You | Lands the current branch locally or opens a pull request. |
 | `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens. You get one merged list rated critical, nice-to-have, or nit. |

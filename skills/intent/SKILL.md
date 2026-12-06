@@ -1,8 +1,7 @@
 ---
 name: intent
-description: Use when the owner wants a change, plan, or decision stress-tested before work starts. A relentless interview that resolves every open branch and ends in an approved intent.md
+description: Use only when the owner asks to start the SDLC process for a change, plan, or decision, or says yes when you offer it. Do not start it on your own for an ordinary request. A relentless interview that resolves every open branch and ends in an approved intent.md
 argument-hint: "[what to change or decide]"
-disable-model-invocation: true
 ---
 
 Interview the owner relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
