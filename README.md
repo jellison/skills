@@ -48,10 +48,10 @@ Review rounds go like this: round 1 reviews the whole branch (`<default-branch>.
 
 ## After a pull request merges
 
-`/jellison:land pr` leaves the worktree in place for review follow-ups. Once the pull request merges, clean up from the main checkout:
+`/jellison:land pr` leaves the worktree in place for review follow-ups. Once the pull request merges, clean up from the main checkout, where `<path>` is the feature's worktree as `git worktree list` shows it:
 
 ```bash
-git worktree remove .claude/worktrees/<slug> && git branch -D feat/<slug>
+git worktree remove <path> && git branch -D feat/<slug>
 ```
 
 ## License
