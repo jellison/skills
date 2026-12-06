@@ -43,7 +43,7 @@ Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` 
 | `intent [change]` | You, or the agent once you agree | Interviews you and records the acceptance criteria in an approved intent. |
 | `build` | You or the agent | Implements the approved intent, verifies each criterion, and reviews the result in rounds. |
 | `land <branch>` or `land pr [base]` | You, or the agent when you ask it to land | Lands the current branch locally or opens a pull request. |
-| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens. You get one merged list rated critical, nice-to-have, or nit. |
+| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
 | `afk [task]` | You | Keeps working while you are away and reports decisions when it finishes. Leaves landing to you. |
 | `handoff [next focus]` | You | Writes a handoff to a unique file in `/tmp` for another session. |
 

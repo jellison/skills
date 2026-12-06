@@ -70,6 +70,10 @@ def check(tmp):
         if s["enabled"] and Path(s["path"]).is_relative_to(installed)
     }
     assert discovered == expected, skills
+    review_skill = (installed / "skills/review/SKILL.md").read_text()
+    assert "spawn_agent" in review_skill and "state-after.txt" in review_skill
+    assert "codex exec" not in review_skill
+    assert "read `review-lens.md` itself" in review_skill
     commands = {h["eventName"]: shlex.split(h["command"]) for h in hooks["hooks"]
                 if h["pluginId"] == PLUGIN and h["enabled"]}
     assert set(commands) == {"sessionStart", "userPromptSubmit", "stop"}, hooks
