@@ -4,6 +4,7 @@
 
 - `land` no longer has an entry gate. It lands whatever branch the session is on, from a linked worktree or the main checkout, with or without `docs/sdlc` files from `intent` and `build`.
 - A local `land` from a linked worktree now cleans up even when the session didn't enter the worktree with EnterWorktree, such as one made with `git worktree add`. It fast-forwards first, then leaves the worktree with ExitWorktree, a `cd` back to the main checkout, or EnterWorktree on the worktree's path followed by ExitWorktree. Only when the owner started Claude inside the worktree does it hand the owner a cleanup command.
+- Session start now gives the full orchestrator mode in every session: delegate hands-on work, steer running agents instead of restarting them, start independent agents together, and answer from memory only when no tools are needed. Subagents are told to ignore it.
 
 ## v0.1.0 (2026-12-05)
 

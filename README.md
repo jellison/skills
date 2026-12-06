@@ -45,7 +45,7 @@ git worktree remove <path> && git branch -D <branch>
 
 Hooks hold the gates between the steps:
 
-- **Session start** gives each session the workflow, the default branch, and the features in flight.
+- **Session start** gives each session the workflow, orchestrator mode (always on), the default branch, and the features in flight.
 - **Build entry** refuses to start a build without a committed intent that has acceptance criteria.
 - **Build stop** keeps a build session from ending until the work is verified and a review passes.
 
