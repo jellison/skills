@@ -11,7 +11,7 @@ A set of software-engineering skills for Claude Code. Three of them, intent, bui
 
 ## Requirements
 
-- Claude Code, tested with 2.1.337. It needs at least 2.1.218, the first release where a forked skill honors `background: false`. The worktree flow needs features that are all older than that: ExitWorktree (2.1.72), EnterWorktree's `path` for an existing worktree (2.1.105), switching worktrees mid-session (2.1.157), and entering worktrees under `.claude/worktrees/` without a prompt (2.1.206). The changelog dates neither the `UserPromptExpansion` hook event nor hooks receiving the worktree as `cwd` after EnterWorktree, so those are tested on 2.1.337 only; on an older release the skills may run without their entry gates, or the gates may not see the feature.
+- Claude Code 2.1.218 or later
 - macOS or Linux
 - bash, git 2.31 or later, and jq
 - `gh`, signed in, only for reviewing pull requests and for `/jellison:land pr`
