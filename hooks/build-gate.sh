@@ -17,7 +17,7 @@ hook_feature || rc=$?
 [ "$rc" -ne "$NOT_GIT" ] || refuse "not inside a git repository."
 default=$(default_branch "$wt") || refuse "$NO_DEFAULT_BRANCH."
 
-enter="Enter the feature's worktree with EnterWorktree (path .claude/worktrees/<slug>), or start Claude there, then run /jellison:build again."
+enter="Enter the feature's worktree with EnterWorktree (path from git worktree list), or start Claude there, then run /jellison:build again."
 intent_skill=/jellison:intent
 if [[ $event = check || $event = UserPromptSubmit ]]; then
   enter="Use /cd <feature-worktree> in Codex or start codex -C <feature-worktree>, then run \$jellison:build."

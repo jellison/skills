@@ -50,17 +50,14 @@ Do steps 1 to 5 where this session already is. Don't `cd` out of it.
 6. **Finish.**
    - **Local, from a linked worktree**: note the worktree's path (`<here>`) as `<worktree-path>`. Fast-forward with `git -C <main-checkout> merge --ff-only <feature-branch>`; this works from inside the worktree. If it refuses because `<branch>` moved, go back to step 1. Once the fast-forward succeeds, get the session out of the worktree, then remove it.
 
-     **Leave the worktree.** In Codex CLI, a shell command changes directories for that command only. After the fast-forward, report the landed commit and give the owner the exact `/cd <main-checkout>` command. Ask them to say “finish cleanup” there. On that turn, verify the session root is the main checkout and the saved worktree still has the same feature branch at the landed commit before removing it. If the owner ends the session instead, give them the cleanup command below.
+     **Leave the worktree.** Move the session back to `<main-checkout>` the way your host normally leaves a worktree. Then check with a separate `pwd` call that the session is no longer inside `<worktree-path>`. Two hosts have a gotcha:
 
-     In Claude Code, try these in order, and after each one check where the session is with a separate `pwd` call. Stop at the first that puts it outside `<worktree-path>`:
+     - **Claude Code**: call ExitWorktree with `action: "keep"`. Don't use `"remove"`: it also deletes the branch by its own rules, and it refuses when the branch has commits the original branch lacks. ExitWorktree does nothing when this session didn't create the worktree with EnterWorktree, so if the session is still inside, run `cd <main-checkout>` in its own Bash call.
+     - **Codex CLI**: a shell `cd` lasts for one command only. Report the landed commit, give the owner the exact `/cd <main-checkout>` command, and ask them to say “finish cleanup” there. On that turn, check that the session root is the main checkout and that `<worktree-path>` is still on `<feature-branch>` at the landed commit.
 
-     1. The ExitWorktree tool with `action: "keep"`. This works when this session entered the worktree with EnterWorktree.
-     2. `cd <main-checkout>` in its own Bash call. This works when the session got into the worktree with `cd`, for example after making it with `git worktree add`: the session's starting directory is still the main checkout, so the shell can go back there.
-     3. The EnterWorktree tool with `path: "<worktree-path>"`, then ExitWorktree with `action: "keep"`. This adopts a worktree the session didn't enter through the tool, then leaves it for the session's starting directory.
+     Once the session is out, remove the worktree and the branch: `git -C <main-checkout> worktree remove <worktree-path>` and `git -C <main-checkout> branch -D <feature-branch>`. Report the new commit on `<branch>`.
 
-     Then remove the worktree and the branch: `git -C <main-checkout> worktree remove <worktree-path>` and `git -C <main-checkout> branch -D <feature-branch>`. Report the new commit on `<branch>`.
-
-     Never remove the worktree while the session is still in it. If Claude Code cannot leave the worktree or the Codex session is still rooted there, leave the worktree and branch in place. Tell the owner the land itself is done, and give them the cleanup command to run after this session ends: `git -C <main-checkout> worktree remove <worktree-path> && git -C <main-checkout> branch -D <feature-branch>`.
+     Never remove the worktree while the session is still in it. If the session can't leave, or the owner ends it first, leave the worktree and branch in place. Tell the owner the land itself is done, and give them the cleanup command to run after this session ends: `git -C <main-checkout> worktree remove <worktree-path> && git -C <main-checkout> branch -D <feature-branch>`.
    - **Local, from the main checkout**: `git switch <branch>`, then `git merge --ff-only <feature-branch>`. If it refuses because `<branch>` moved, `git switch <feature-branch>` and go back to step 1. Once it succeeds, `git branch -D <feature-branch>` and report the new commit on `<branch>`.
    - **PR**: `git push -u origin <feature-branch>`. If `origin` already has `<feature-branch>` with other history, stop and ask the owner; never force-push. Write the PR body to a temporary file, from the saved intent when there is one and from the commits and diff otherwise, for a reviewer who will not open the code:
      - **Why**: the problem, as a paragraph.

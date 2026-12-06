@@ -8,15 +8,15 @@ Interview the owner relentlessly until you reach a shared understanding. Map thi
 
 ## Set up first
 
-When the interview is about a change to this repository, pick a short kebab-case slug for it and create the feature's worktree with absolute paths, where `<main-checkout>` is the first path in `git worktree list`:
+When the interview is about a change to this repository, pick a short kebab-case slug for it and create the feature's worktree the way your host normally makes one. Whatever the host does, these must hold:
 
-```bash
-git -C <main-checkout> worktree add <main-checkout>/.claude/worktrees/<slug> -b feat/<slug> <default-branch>
-```
+- The worktree is new, on a new branch named exactly `feat/<slug>` that starts from the local default branch. The session context names the default branch.
+- The session works from inside that worktree. Write the intent at `docs/sdlc/<slug>/intent.md` there.
+- The main checkout's `git status` stays clean. `<main-checkout>` is the first path in `git worktree list`. If the worktree is inside the main checkout and `git -C <main-checkout> check-ignore -q <worktree>` fails, add the worktree's folder to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Use your file editor to add the line, creating the file if needed.
 
-The session context names the default branch. Absolute paths keep the new worktree out of whatever worktree this session is in now. In Claude Code, enter the new worktree with EnterWorktree using its absolute path. In Codex, run the interview from the current session and direct file edits and git commands to the new worktree by absolute path. Write the intent at `docs/sdlc/<slug>/intent.md` inside that worktree.
+In Claude Code, call EnterWorktree with name `<slug>`. It creates the worktree in its own folder and enters it, but it names the branch itself and starts it from `origin/<default-branch>` by default. So, inside the new worktree and before changing anything there, run `git branch -m feat/<slug>` and `git reset --hard <default-branch>`.
 
-A worktree inside the main checkout shows up as untracked `.claude/worktrees/` in the main checkout's `git status`, so keep it out: unless `git -C <main-checkout> check-ignore -q .claude/worktrees/<slug>` already succeeds, add a `.claude/worktrees/` line to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Use your file editor to add the line, creating the file if needed.
+In Codex, create the worktree on `feat/<slug>` from `<default-branch>` the usual way. Run the interview from the current session and direct file edits and git commands to the new worktree by absolute path.
 
 When the interview is not about a change to a repository, skip this. The intent then lives in the chat only.
 

@@ -41,7 +41,7 @@ Use `/jellison:<skill>` in Claude Code and `$jellison:<skill>` in Codex. For exa
 
 ## The SDLC workflow
 
-1. **Agree on the intent.** The agent interviews you in numbered rounds, each question with a recommended answer. It creates a worktree at `.claude/worktrees/<slug>` and writes `docs/sdlc/<slug>/intent.md` there. When you approve, it commits the intent.
+1. **Agree on the intent.** The agent interviews you in numbered rounds, each question with a recommended answer. It creates a worktree for the feature on branch `feat/<slug>` and writes `docs/sdlc/<slug>/intent.md` there. When you approve, it commits the intent.
 2. **Build in the feature worktree.** Claude Code enters it during the interview. In Codex CLI, use the `/cd <absolute-worktree>` command from the interview or start a fresh session with `codex -C <absolute-worktree>`. Invoke the build skill there. The agent delegates implementation, checks off each criterion with evidence, and reviews the branch. It fixes every finding in the first round. Later rounds review the fixes at a rising severity floor until a round comes back clean.
 3. **Land the branch.** The agent rebases the feature, runs the repository’s checks, and squashes the work to one commit, dropping the feature’s `docs/sdlc` files. A local land fast-forwards the target branch. A PR land pushes the feature and opens a pull request.
 

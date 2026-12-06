@@ -3,7 +3,7 @@
 # on its own.
 #
 # A feature is a slug with an intent at docs/sdlc/<slug>/intent.md, usually in
-# a worktree at .claude/worktrees/<slug> on branch feat/<slug>. Its review
+# its own worktree on branch feat/<slug>. Its review
 # state lives next to the intent in review.md, whose YAML front matter holds
 # status, blocked-reason, round, round-start, and reviewed.
 #
