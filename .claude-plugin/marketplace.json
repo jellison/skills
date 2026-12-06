@@ -1,12 +1,12 @@
 {
   "name": "jellison-plugins",
-  "description": "Justin Ellison's Claude Code plugins",
-  "owner": { "name": "Justin Ellison" },
+  "description": "jellison's Claude Code plugins",
+  "owner": { "name": "jellison" },
   "plugins": [
     {
       "name": "jellison",
       "source": "./",
-      "description": "An intent, build, review, and land workflow for Claude Code, with hooks that hold the gates between them"
+      "description": "A set of software-engineering skills for Claude Code, including an intent, build, and land workflow with hooks that hold its gates"
     }
   ]
 }
