@@ -6,7 +6,8 @@
 
 - `land` no longer has an entry gate. It lands whatever branch the session is on, from a linked worktree or the main checkout, with or without `docs/sdlc` files from `intent` and `build`.
 - A local `land` from a linked worktree now cleans up even when the session didn't enter the worktree with EnterWorktree, such as one made with `git worktree add`. It fast-forwards first, returns the session to the main checkout the host's usual way, then removes the worktree and branch with git. In Claude Code that is ExitWorktree with `keep`, or a `cd` when ExitWorktree has nothing to exit. When the session can't leave, it hands the owner a cleanup command.
-- The agent can now start `intent` itself, but only when you ask for it or say yes to its offer. A conversation that turns into a feature can move into the SDLC without you retyping the command. `land`, `afk`, and `handoff` still start only when you type them.
+- The agent can now start `intent` itself, but only when you ask for it or say yes to its offer. A conversation that turns into a feature can move into the SDLC without you retyping the command.
+- You can ask the agent to land in conversation, for example “land this on main.” `afk` and `handoff` still start only when you type them.
 - `intent` now creates the feature's worktree the way the host normally does, instead of always at `.claude/worktrees/<slug>`. The branch is still `feat/<slug>` from the local default branch. In Claude Code, EnterWorktree picks the folder.
 - Session start now gives the full orchestrator mode in every session: delegate hands-on work, steer running agents instead of restarting them, start independent agents together, and answer from memory only when no tools are needed. Subagents are told to ignore it.
 

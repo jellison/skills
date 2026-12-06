@@ -1,17 +1,18 @@
 ---
 name: land
-description: Use when the owner asks to land a branch, onto a local branch or through a pull request. Works on any branch, whether or not it came through intent and build. Rebases, verifies, squashes it to one commit (dropping any docs/sdlc files), then fast-forwards the branch or pushes and opens the PR
+description: Use only when the owner explicitly asks to land the current branch, by command or in conversation. Rebase, verify, and squash the work to one commit, then fast-forward a local branch or open a pull request.
 argument-hint: "<branch> | pr [base]"
-disable-model-invocation: true
 ---
 
-Land the branch checked out where this session is. Use the target the owner supplied with the invocation:
+Land the branch checked out where this session is when the owner explicitly asks. For example, “Great, let's /land main” authorizes a local land onto `main`. After a successful build or review, wait for the owner to request landing.
+
+Use the target from the owner's request.
 
 - **`<branch>`**, such as `main`: land locally. The work becomes one commit on `<branch>`, and the feature branch (and its worktree, if it has one) is removed.
 - **`pr [base]`**: land through a pull request onto `base`, the default branch when left out. The work is pushed as one commit to `origin` and a PR is opened. The branch stays for follow-ups.
 - **Nothing**: ask the owner which of the two they want, and wait.
 
-This works whether or not the branch went through the intent and build skills, and whether the session is in a linked worktree or in the main checkout. Nothing gates it: the owner starting it is the go-ahead.
+This works whether or not the branch went through the intent and build skills, and whether the session is in a linked worktree or in the main checkout.
 
 Names used below:
 
