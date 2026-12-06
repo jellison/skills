@@ -9,15 +9,15 @@ Interview the owner relentlessly until you reach a shared understanding. Map thi
 
 ## Set up first
 
-When the interview is about a change to this repository, pick a short kebab-case slug for it and create the feature's worktree from the main checkout (the first path in `git worktree list`):
+When the interview is about a change to this repository, pick a short kebab-case slug for it and create the feature's worktree with absolute paths, where `<main-checkout>` is the first path in `git worktree list`:
 
 ```bash
-git worktree add .claude/worktrees/<slug> -b feat/<slug> <default-branch>
+git -C <main-checkout> worktree add <main-checkout>/.claude/worktrees/<slug> -b feat/<slug> <default-branch>
 ```
 
-The session context names the default branch. Then enter the worktree with the EnterWorktree tool, giving it the worktree's absolute path. From here on this session works in the feature's worktree, and `/jellison:build` and `/jellison:land` run in it too: the hooks take the feature from where the session is. Write the intent at `docs/sdlc/<slug>/intent.md` inside the worktree.
+The session context names the default branch. Absolute paths keep the new worktree out of whatever worktree this session is in now. Then enter the worktree with the EnterWorktree tool, giving it that same absolute path, `<main-checkout>/.claude/worktrees/<slug>`. From here on this session works in the feature's worktree, and `/jellison:build` and `/jellison:land` run in it too: the hooks take the feature from where the session is. Write the intent at `docs/sdlc/<slug>/intent.md` inside the worktree.
 
-A worktree inside the main checkout shows up as untracked `.claude/worktrees/` in the main checkout's `git status`, so keep it out: unless `git check-ignore -q .claude/worktrees/<slug>` already succeeds, add a `.claude/worktrees/` line to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Add the line with your Read and Edit tools (or Write, if the file does not exist yet). That is a file edit, not a shell command: don't append with `echo` or a redirect.
+A worktree inside the main checkout shows up as untracked `.claude/worktrees/` in the main checkout's `git status`, so keep it out: unless `git -C <main-checkout> check-ignore -q .claude/worktrees/<slug>` already succeeds, add a `.claude/worktrees/` line to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Add the line with your Read and Edit tools (or Write, if the file does not exist yet). That is a file edit, not a shell command: don't append with `echo` or a redirect.
 
 When the interview is not about a change to a repository, skip this. The intent then lives in the chat only.
 
