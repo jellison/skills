@@ -33,12 +33,12 @@ A set of software-engineering skills for Claude Code. Three of them, intent, bui
 2. **`/jellison:build`**, in that same session, implements the intent through subagents, checks off each criterion with its evidence, and reviews the work in rounds. Round 1 reviews the whole branch and every finding gets fixed. Later rounds review only the fixes, at a rising severity floor, until a round comes back clean.
 3. **`/jellison:land <branch>`** or **`/jellison:land pr [base]`**, still in that session, rebases the feature, runs the repository's checks, squashes it to one commit without its `docs/sdlc` files, and either fast-forwards `<branch>` in your main checkout or pushes and opens a pull request.
 
-The session that works on a feature is in the feature's worktree. To pick a feature up later, start Claude in its worktree or ask Claude to enter it. Feature state is plain files on the feature branch, `intent.md` and `review.md` under `docs/sdlc/<slug>/`, so there is no hidden state and no slug to pass.
+The session that works on a feature is in the feature's worktree. To pick a feature up later, start Claude in its worktree or ask Claude to enter it. Feature state is plain files on the feature branch: `intent.md` and `review.md` under `docs/sdlc/<slug>/`.
 
-A local land removes the worktree and branch for you. A pull request land leaves them in place for review follow-ups. Once the pull request merges, clean up from the main checkout, where `<path>` is the feature's worktree as `git worktree list` shows it:
+A local land removes the worktree and branch for you. A pull request land leaves them in place for review follow-ups. Once the pull request merges, clean up from the main checkout, where `<path>` and `<branch>` are the feature's worktree and branch as `git worktree list` shows them:
 
 ```bash
-git worktree remove <path> && git branch -D feat/<slug>
+git worktree remove <path> && git branch -D <branch>
 ```
 
 ### Hooks
