@@ -1,7 +1,7 @@
 {
   "name": "jellison",
   "version": "0.1.0",
-  "description": "A set of software-engineering skills for Claude Code, including an intent, build, and land workflow with hooks that hold its gates",
+  "description": "Engineering skills for Claude Code and Codex, including an intent, build, and land workflow with build and review gates",
   "author": { "name": "jellison" },
   "license": "MIT",
   "repository": "https://github.com/jellison/skills",

@@ -1,41 +1,53 @@
-# Software engineering skills for Claude Code
+# Software engineering skills for Claude Code and Codex
 
-A Claude Code plugin, named `jellison`, for building software with Claude. Three of its skills, intent, build, and land, form a workflow that takes a change from an agreed intent to a reviewed, landed commit. Land also works on its own, on any branch. The others, review, afk, and handoff, work on their own in any session.
+The `jellison` plugin takes a change from an agreed intent to a reviewed commit. Use `intent`, `build`, and `land` together, or run `land` on an existing branch. The other three skills work independently.
 
 ## Install
+
+In **Claude Code**, run the marketplace commands in the session.
 
 ```text
 /plugin marketplace add jellison/skills
 /plugin install jellison@jellison-plugins
 ```
 
+For **Codex CLI**, run the marketplace commands in your shell.
+
+```bash
+codex plugin marketplace add jellison/skills
+codex plugin add jellison@jellison-plugins
+```
+
+Open Codex and use `/hooks` to review and trust the plugin’s SessionStart, UserPromptSubmit, and Stop hooks. Codex skips untrusted hooks. Start a fresh session to get the startup guidance. [Codex hook documentation](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+
 ## Requirements
 
-- Claude Code 2.1.218 or later
-- macOS or Linux
-- bash, git 2.31 or later, and jq
-- `gh`, signed in, only for reviewing pull requests and for `/jellison:land pr`
+- Claude Code 2.1.218 or later, or local Codex CLI (tested with 0.174.0).
+- macOS or Linux with bash, git 2.31 or later, and jq.
+- A signed-in `gh` for reviewing pull requests and landing through a pull request.
 
 ## Skills
 
+Use `/jellison:<skill>` in Claude Code and `$jellison:<skill>` in Codex. For example, `$jellison:review main...HEAD --min critical` reviews the branch for critical findings.
+
 | Skill | Who starts it | What it does |
 | :- | :- | :- |
-| `/jellison:intent` | you | Interviews you about your intent and ends in an approved `intent.md`. Part of the SDLC workflow. |
-| `/jellison:build` | you or Claude | Implements an approved intent and reviews it in rounds until every acceptance criterion holds. Part of the SDLC workflow. |
-| `/jellison:land <branch>` or `pr [base]` | you | Lands the current branch on a local branch or through a pull request. The last step of the SDLC workflow, but works on any branch. |
-| `/jellison:review [target] [--min severity]` | you or Claude | Reviews a range, a branch, a pull request number, or uncommitted work. Runs one read-only reviewer per lens in parallel and returns merged findings rated critical, nice-to-have, or nit. |
-| `/jellison:afk [task]` | you | Keeps working while you are away, makes informed decisions instead of waiting for you, and reports them when it finishes. Never lands. |
-| `/jellison:handoff [next focus]` | you | Writes a handoff document to a uniquely named file in `/tmp` for another session to pick up the work. |
+| `intent [change]` | You | Interviews you and records the acceptance criteria in an approved intent. |
+| `build` | You or the agent | Implements the approved intent, verifies each criterion, and reviews the result in rounds. |
+| `land <branch>` or `land pr [base]` | You | Lands the current branch locally or opens a pull request. |
+| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens. You get one merged list rated critical, nice-to-have, or nit. |
+| `afk [task]` | You | Keeps working while you are away and reports decisions when it finishes. Leaves landing to you. |
+| `handoff [next focus]` | You | Writes a handoff to a unique file in `/tmp` for another session. |
 
 ## The SDLC workflow
 
-1. **`/jellison:intent`** interviews you in numbered rounds, each question with a recommended answer, until nothing is left open. It creates a git worktree for the feature at `.claude/worktrees/<slug>`, moves the session into it, and writes `docs/sdlc/<slug>/intent.md` there, ending in acceptance criteria. Committing the intent is your approval.
-2. **`/jellison:build`**, in that same session, implements the intent through subagents, checks off each criterion with its evidence, and reviews the work in rounds. Round 1 reviews the whole branch and every finding gets fixed. Later rounds review only the fixes, at a rising severity floor, until a round comes back clean.
-3. **`/jellison:land <branch>`** or **`/jellison:land pr [base]`**, still in that session, rebases the feature, runs the repository's checks, squashes it to one commit without its `docs/sdlc` files, and either fast-forwards `<branch>` in your main checkout or pushes and opens a pull request.
+1. **Agree on the intent.** The agent interviews you in numbered rounds, each question with a recommended answer. It creates a worktree at `.claude/worktrees/<slug>` and writes `docs/sdlc/<slug>/intent.md` there. When you approve, it commits the intent.
+2. **Build in the feature worktree.** Claude Code enters it during the interview. In Codex CLI, use the `/cd <absolute-worktree>` command from the interview or start a fresh session with `codex -C <absolute-worktree>`. Invoke the build skill there. The agent delegates implementation, checks off each criterion with evidence, and reviews the branch. It fixes every finding in the first round. Later rounds review the fixes at a rising severity floor until a round comes back clean.
+3. **Land the branch.** The agent rebases the feature, runs the repository’s checks, and squashes the work to one commit, dropping the feature’s `docs/sdlc` files. A local land fast-forwards the target branch. A PR land pushes the feature and opens a pull request.
 
-The session that works on a feature is in the feature's worktree. To pick a feature up later, start Claude in its worktree or ask Claude to enter it. Feature state is plain files on the feature branch: `intent.md` and `review.md` under `docs/sdlc/<slug>/`.
+Both agents use the same feature worktrees and the same `intent.md` and `review.md` files. To pick up a feature later, start either agent in its worktree.
 
-A local land removes the worktree and branch for you. A pull request land leaves them in place for review follow-ups. Once the pull request merges, clean up from the main checkout, where `<path>` and `<branch>` are the feature's worktree and branch as `git worktree list` shows them:
+A local land removes the worktree and feature branch once the session is outside it. In Codex, use `/cd` to return to the main checkout for cleanup. A PR land keeps both for follow-ups. After the PR merges, run this from the main checkout using the path and branch from `git worktree list`.
 
 ```bash
 git worktree remove <path> && git branch -D <branch>
@@ -43,12 +55,8 @@ git worktree remove <path> && git branch -D <branch>
 
 ### Hooks
 
-Hooks hold the gates between the steps:
-
-- **Session start** gives each session the workflow, orchestrator mode (always on), the default branch, and the features in flight.
-- **Build entry** refuses to start a build without a committed intent that has acceptance criteria.
-- **Build stop** keeps a build session from ending until the work is verified and a review passes.
+Session start provides the workflow, subagent guidance, default branch, and features in flight. Build entry checks that the intent is committed, has no pending edits, and includes acceptance criteria. During an active build, the stop gate checks the evidence, worktree, and passing review before the session can finish. A blocked build records why it needs the owner and can be resumed later.
 
 ## License
 
-MIT. The `intent` and `handoff` skills are adapted from [Matt Pocock's skills](https://github.com/mattpocock/skills); see [LICENSE](LICENSE).
+MIT. The intent and handoff skills are adapted from [Matt Pocock’s skills](https://github.com/mattpocock/skills). See [LICENSE](LICENSE).

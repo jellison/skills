@@ -16,6 +16,8 @@ bad() { printf 'FAIL  %s\n' "$*"; fail=1; }
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Check the checkout even if the user already has jellison installed.
+export CLAUDE_CONFIG_DIR="$tmp/claude"
 
 # 1. Manifests and components validate, warnings included.
 if claude plugin validate . --strict >"$tmp/validate.txt" 2>&1; then

@@ -7,10 +7,7 @@
 # state lives next to the intent in review.md, whose YAML front matter holds
 # status, blocked-reason, round, round-start, and reviewed.
 #
-# The session that works on a feature is in the feature's worktree: Claude
-# entered it with EnterWorktree, or the owner started Claude there. The gates
-# take the feature from the hook input's cwd, which follows the session, so
-# there is no slug to pass and no state to keep.
+# The gates identify the feature from the session cwd supplied by the host.
 
 # Path spec that leaves feature docs out of a diff.
 NOT_DOCS=(-- . ':(exclude)docs/sdlc')
@@ -171,7 +168,7 @@ review_current() {
 }
 
 # The next review round's range and floor, as a sentence. The round policy
-# here must match the one stated in skills/build/SKILL.md, which Claude follows
+# here must match the one stated in skills/build/SKILL.md, which the agent follows
 # before each round; this echoes it when the Stop hook holds the session. $3
 # is the default branch ref, or empty when it is unknown.
 next_round() {
@@ -229,6 +226,16 @@ skill_gate() {
     UserPromptExpansion)
       name=$(json_field .command_name)
       ;;
+    UserPromptSubmit)
+      # Only a leading invocation is a build command. Codex can send the
+      # selected skill as a Markdown link or as a plain $skill mention.
+      local prompt
+      prompt=$(json_field .prompt)
+      # shellcheck disable=SC2016 # The dollar sign is Codex skill syntax.
+      local invocation='^[[:space:]]*(\$jellison:build|\[\$jellison:build\]\([^)]+\))([[:space:]]|$)'
+      [[ "$prompt" =~ $invocation ]] || return 1
+      name=jellison:build
+      ;;
     PreToolUse)
       name=$(json_field .tool_input.skill)
       ;;
@@ -242,7 +249,11 @@ skill_gate() {
 # Refuse the gated skill with message $1 and end the hook.
 refuse() {
   local msg="$GATE_LABEL refused: $1"
-  if [ "$event" = PreToolUse ]; then emit_deny "$msg"; else emit_block "$msg"; fi
+  case $event in
+    check) printf '%s\n' "$msg" >&2; exit 1 ;;
+    PreToolUse) emit_deny "$msg" ;;
+    *) emit_block "$msg" ;;
+  esac
   exit 0
 }
 

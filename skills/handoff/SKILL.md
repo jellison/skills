@@ -11,7 +11,7 @@ This skill buys portability, not compression. Reach for it only when the work ha
 
 ## Where it goes
 
-Save the document in `/tmp` under a new, unique name that says what it is, with the time and a few random characters, such as `/tmp/handoff-<topic>-<YYYYMMDD-HHMMSS>-<4 random letters>.md`, so it never overwrites another file. Write it with your Write tool. Never save it into a repository working tree. Report the full path back to the owner in the same response.
+Save the document in `/tmp` under a new, unique name that says what it is, with the time and a few random characters, such as `/tmp/handoff-<topic>-<YYYYMMDD-HHMMSS>-<4 random letters>.md`, so it never overwrites another file. Use your file editor to write it. Never save it into a repository working tree. Report the full path back to the owner in the same response.
 
 `/tmp` is cleared on reboot or by routine cleanup, so if the work is not being picked up soon, tell the owner to copy the file somewhere durable.
 
@@ -23,7 +23,7 @@ Do not duplicate content already captured elsewhere. Intent files, specs, ADRs, 
 
 Redact API keys, passwords, tokens, and personally identifiable information.
 
-If the owner passed arguments (`$ARGUMENTS`), treat them as a description of what the next session will focus on and tailor the document to it.
+If the owner supplied a focus with the invocation, treat them as a description of what the next session will focus on and tailor the document to it.
 
 ## Mark verified facts as verified
 

@@ -18,5 +18,9 @@ jobs:
           node-version: 22
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
-      - name: Check the plugin
+      - name: Install Codex CLI
+        run: npm install -g @openai/codex@0.174.0
+      - name: Check the Claude Code plugin
         run: scripts/ci-check.sh
+      - name: Check the Codex plugin
+        run: python3 scripts/check-codex.py

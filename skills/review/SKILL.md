@@ -1,19 +1,19 @@
 ---
 name: review
-description: Use when asked to review a change, by the owner or by /jellison:build. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder, in parallel subagents, and returns merged findings tagged with lens and severity
+description: Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder, in parallel subagents, and returns merged findings tagged with lens and severity
 argument-hint: "[<range> | <branch> | <PR number>] [--min critical|nice-to-have|nit]"
 context: fork
 agent: general-purpose
 background: false
 ---
 
-Review a change through each lens in `${CLAUDE_SKILL_DIR}/lenses/` and return what they find. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a PR. The only things you write are the review's own files outside the repository and, for a PR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
+Review a change through each lens in the `lenses/` directory beside this SKILL.md and return what they find. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a PR. The only things you write are the review's own files outside the repository and, for a PR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
 
-You run in a forked subagent, so you are the review orchestrator: do the work below. The lens reports are long, and only the merged list should reach the caller. If you cannot start subagents, stop and say so; never review the change alone.
+In Claude Code this skill runs in a fork. In Codex the invoking session coordinates the review. The lens reports are long, and only the merged list should reach the caller. If independent reviewers are unavailable, report the review as incomplete.
 
 ## Work out the target
 
-The arguments are an optional target and an optional `--min <severity>` floor: `$ARGUMENTS`
+Use the optional target and `--min <severity>` floor supplied with the invocation.
 
 - **A range** (`A..B` or `A...B`): review that range.
 - **A branch**: review `<default branch>...<branch>`.
@@ -24,9 +24,9 @@ Files under `docs/sdlc/` are the feature's own notes, so leave them out of the d
 
 ## Prepare the change for the reviewers
 
-The reviewers have read-only file tools and no shell, so hand them the change as files.
+Hand each read-only reviewer the same change as files.
 
-1. **Pick a directory outside the repository**: the session's scratch directory if you have one; otherwise a new, uniquely named directory under `$TMPDIR` or `/tmp`, made by writing a short `README.md` into it with your Write tool. Below it is `<dir>`.
+1. **Pick a directory outside the repository**: the session's scratch directory if you have one; otherwise a new, uniquely named directory under `$TMPDIR` or `/tmp`, created with `mktemp -d`. Below it is `<dir>`.
 2. **Write the diff** with git itself, such as `git diff --output=<dir>/change.diff <range> -- . ':(exclude)docs/sdlc'`, or the same without the exclude when `docs/sdlc/` is part of the change. For uncommitted work, use `git diff --output=<dir>/change.diff HEAD`, and list the untracked files for the reviewers to read in place.
 3. **Write the commit log**: `git log --output=<dir>/log.txt --format=fuller <range>` (skip it for uncommitted work).
 4. **Give them a root** that holds the code as of the change. For a range, no target, or a branch checked out in a worktree, that is the worktree. For a PR, or a branch checked out nowhere, add a temporary detached worktree of its SHA, `git worktree add --detach <dir>/tree <sha>`, and remove it with `git worktree remove --force <dir>/tree` after the reviewers report.
@@ -45,7 +45,12 @@ If none says what the change is for, there is no intent, and the reviewers are t
 
 ## Start the reviewers
 
-Each file in `${CLAUDE_SKILL_DIR}/lenses/` is a lens; list the folder to find them. Start one `jellison:review-lens` subagent per lens, all at once so they run in parallel. That agent is read-only, has no shell, and already carries the reviewer brief. Start them in the foreground, never in the background, and wait for every report before you merge: a report that arrives after you return goes to the caller instead of to you. Give each one:
+List `lenses/` beside this SKILL.md. Start one independent reviewer per lens, in parallel up to the host's concurrency limit. Wait for every report before merging. If a reviewer fails, retry it or report the review as incomplete.
+
+- **Claude Code** uses foreground `jellison:review-lens` subagents. Each already carries the reviewer brief and has only file-reading tools.
+- **Codex CLI** can use native subagents when their sandbox is read-only. Otherwise launch a read-only Codex CLI worker for each lens. Write each worker's prompt in the scratch directory. Include the shared reviewer brief from `../../agents/review-lens.md` relative to this SKILL.md, the lens path, and the inputs below. For a CLI worker, run `codex exec --ephemeral --sandbox read-only -c 'approval_policy="never"' -C "<root>" -o "<dir>/<lens>-report.md" - < "<dir>/<lens>-prompt.md"`. Give each worker only its lens assignment. Limit workers to local file reads and searches. Keep these sessions independent and collect their final reports from the scratch directory.
+
+Give each reviewer:
 
 - the path to its lens file, to read first
 - the target, the root to read code from, and the paths of the diff and log files, plus any untracked files to read

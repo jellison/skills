@@ -1,21 +1,6 @@
 #!/usr/bin/env bash
-# Stop gate for a build session. Declared in the build skill's front matter,
-# so only a session that ran /jellison:build ever runs it. While a build is in
-# progress, it holds the session until the build gate passes for the feature
-# checked out where the session is: the hook input's cwd, which follows the
-# session into the worktree it entered.
-#
-# A build is in progress only while the feature's review.md says
-# status: building. Any other status (none yet, blocked, done) lets the session
-# end, so the same session can write a new feature's intent or land a finished
-# one without being pushed back into a build. It also steps aside while
-# background tasks are running, because their notifications wake the session
-# again. When the session is in no feature at all, it lets the session end.
-#
-# Claude Code itself ends a run of stop-hook continuations after a cap
-# (eight by default, reset by each tool call), so stop_hook_active needs no
-# special case here: a session making progress keeps being held, and one stuck
-# in a loop is let go by the harness.
+# Claude registers Stop on the build skill. Codex registers it on the plugin
+# and identifies the active build session in the feature's review.md.
 set -euo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -33,6 +18,11 @@ hook_feature || exit 0
 
 review="$wt/docs/sdlc/$slug/review.md"
 [ "$(review_field "$review" status)" = building ] || exit 0
+
+if [ "${1:-}" = codex ]; then
+  session=$(json_field .session_id)
+  [ -n "$session" ] && [ "$(review_field "$review" codex-session)" = "$session" ] || exit 0
+fi
 
 note=""
 if ! base=$(base_ref "$wt"); then

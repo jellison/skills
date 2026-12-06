@@ -13,9 +13,11 @@ Build the intent where this session is. The intent is the `docs/sdlc/*/intent.md
 
 Don't `cd` elsewhere during the build: the hooks read where the session is to know which feature to gate. Subagents you start work here too; don't give them worktrees of their own.
 
+In the main Codex session, first run the installed plugin's `../../hooks/build-gate.sh --check`, resolving the script relative to this SKILL.md and leaving the command's working directory at the session root. Run it on every invocation, including when you selected the skill from the owner's request. If it fails, relay its reason and stop before editing anything.
+
 ## Start the loop
 
-Do this first, before any other work, including when resuming a blocked or finished build: create or update `review.md` so it reads `status: building` with an empty `blocked-reason`, and commit it. A new file looks like this:
+At entry, including on resume, create or update `review.md` with `status: building` and an empty `blocked-reason`. In Codex, include the `codex-session` line printed by the entry check in the front matter. The plugin uses this field to run its Stop gate only for the session doing the build. In Claude Code, remove any previous `codex-session` field. Commit the update. A new file starts like this:
 
 ```markdown
 ---
@@ -45,7 +47,7 @@ When it holds the session, its message names what is missing and the next review
    - **Round 2** reviews `<round-start>..HEAD` with `--min nice-to-have`.
    - **Round 3 and later** review `<round-start>..HEAD` with `--min critical`.
 
-   The loop ends when a round returns nothing at or above its floor. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. The skill forks its own subagent, so the lens reports stay out of this session; invoke it directly. Start fixer subagents for what it returns; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
+   The loop ends when a round returns nothing at or above its floor. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. Follow the review skill’s dispatch instructions for this host and use its merged findings. Start fixer subagents for what it returns; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
    - After a round with findings at or above its floor, set `round` to the next number and `round-start` to the HEAD that round reviewed.
    - When a round returns nothing at or above its floor, set `reviewed` to the HEAD it reviewed, set `round` back to 1, clear `round-start`, and commit.
 
@@ -53,6 +55,6 @@ When it holds the session, its message names what is missing and the next review
 
 A criterion marked `(owner checks)` gets its evidence from what you prepared for the owner to check, such as `(verified: ready for the owner to open X and confirm Y)`.
 
-When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. Running `/jellison:build` again here resumes it.
+When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. Invoking `jellison:build` again in this worktree resumes it.
 
-When the build gate passes (every criterion is verified and the last round came back clean), set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for `/jellison:land`. Mention any judgment call that bends the intent.
+When the build gate passes (every criterion is verified and the last round came back clean), set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for the `jellison:land` skill. Mention any judgment call that bends the intent.

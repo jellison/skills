@@ -15,9 +15,9 @@ When the interview is about a change to this repository, pick a short kebab-case
 git -C <main-checkout> worktree add <main-checkout>/.claude/worktrees/<slug> -b feat/<slug> <default-branch>
 ```
 
-The session context names the default branch. Absolute paths keep the new worktree out of whatever worktree this session is in now. Then enter the worktree with the EnterWorktree tool, giving it that same absolute path, `<main-checkout>/.claude/worktrees/<slug>`. From here on this session works in the feature's worktree, and `/jellison:build` and `/jellison:land` run in it too: the hooks take the feature from where the session is. Write the intent at `docs/sdlc/<slug>/intent.md` inside the worktree.
+The session context names the default branch. Absolute paths keep the new worktree out of whatever worktree this session is in now. In Claude Code, enter the new worktree with EnterWorktree using its absolute path. In Codex, run the interview from the current session and direct file edits and git commands to the new worktree by absolute path. Write the intent at `docs/sdlc/<slug>/intent.md` inside that worktree.
 
-A worktree inside the main checkout shows up as untracked `.claude/worktrees/` in the main checkout's `git status`, so keep it out: unless `git -C <main-checkout> check-ignore -q .claude/worktrees/<slug>` already succeeds, add a `.claude/worktrees/` line to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Add the line with your Read and Edit tools (or Write, if the file does not exist yet). That is a file edit, not a shell command: don't append with `echo` or a redirect.
+A worktree inside the main checkout shows up as untracked `.claude/worktrees/` in the main checkout's `git status`, so keep it out: unless `git -C <main-checkout> check-ignore -q .claude/worktrees/<slug>` already succeeds, add a `.claude/worktrees/` line to the repository's local exclude file. Find it with `git rev-parse --path-format=absolute --git-common-dir`; the file is `info/exclude` under that directory. Use your file editor to add the line, creating the file if needed.
 
 When the interview is not about a change to a repository, skip this. The intent then lives in the chat only.
 
@@ -58,10 +58,10 @@ The interview is done when the frontier is empty: every branch visited, nothing 
 - [ ] <what done looks like, in terms the owner would recognize>
 ```
 
-The intent's Constraints must say who uses the result and how exposed it is, such as research tooling only its author runs, or a service on the public internet. `/jellison:review` sets the severity of its findings by those stakes, so ask the owner when the interview has not settled them.
+The intent's Constraints must say who uses the result and how exposed it is, such as research tooling only its author runs, or a service on the public internet. The `jellison:review` skill sets the severity of its findings by those stakes, so ask the owner when the interview has not settled them.
 
 Acceptance criteria are checkboxes, one observable outcome each, with no test names. Mark one the owner must check in person with `(owner checks)`.
 
-When the owner approves, fold in any change from their reply, commit `intent.md` on the feature branch (`git add docs/sdlc/<slug>/intent.md`, then commit, from the worktree this session is in), and stop. The commit is the approval. It does not start the build; `/jellison:build`, run in this same worktree session, does.
+When the owner approves, fold in any changes and commit just the intent on the feature branch, using the feature worktree as the git working directory. End the interview there. In Codex CLI, give the owner the exact `/cd <absolute-worktree>` command to enter the worktree in this session, or `codex -C <absolute-worktree>` to start a new session there. They can then invoke `$jellison:build`. In Claude Code they can run `/jellison:build` in the worktree you entered.
 
 Adapted from Matt Pocock's `grilling` skill (https://github.com/mattpocock/skills), MIT licensed.
