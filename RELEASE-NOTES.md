@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## v0.2.1 (2026-12-07)
 
 - Agents can make local commits for their own work on a feature branch without asking, whether or not you use the SDLC skills.
 
