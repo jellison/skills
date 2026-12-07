@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## v0.2.0 (2026-12-07)
 
 - Antigravity CLI can now install the same six skills and lifecycle hooks from `plugins/antigravity`. Claude Code, Codex CLI, and Antigravity share feature worktrees, `intent.md`, `review.md`, and review lenses.
 - Reorganized the repository into a single source under `src/` that generates clean, per-harness plugin bundles in `plugins/{claude,codex,antigravity}/` via `scripts/build.py`. CI verifies with `scripts/build.py --check` that committed bundles stay in sync with `src/`.
