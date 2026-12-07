@@ -67,12 +67,27 @@ Session start provides the workflow, subagent guidance, default branch, and feat
 
 ## Contributing
 
-Shared workflow logic, lenses, and skill templates live in `src/common/`. Per-harness manifests, hook adapters, and host-specific snippets live in `src/targets/{claude,codex,antigravity}/`. After editing anything under `src/`, regenerate the committed bundles and marketplace manifests and check that everything stays in sync:
+Shared workflow logic, lenses, and skill templates live in `src/common/`. Per-harness manifests, hook adapters, and host-specific snippets live in `src/targets/{claude,codex,antigravity}/`. After editing anything under `src/`, regenerate the committed bundles and run the full check suite:
 
 ```bash
-python3 scripts/build.py
-python3 scripts/build.py --check
+make build
+make check
 ```
+
+`make check` verifies that generated bundles match `src/` and runs the Claude Code, Codex, and Antigravity plugin checks. Run `make version` to print the current version, or `make help` to list all targets.
+
+### Releasing
+
+Cut a release from a clean `main` branch after adding entries under `## Unreleased` in `RELEASE-NOTES.md`:
+
+```bash
+make release-patch                  # 0.1.0 -> 0.1.1
+make release-minor                  # 0.1.0 -> 0.2.0
+make release-major                  # 0.1.0 -> 1.0.0
+make release VERSION=0.2.0          # explicit version (optional leading v)
+```
+
+Pass `DRY_RUN=1` to any release target to preview the version bump, heading change, commit, and tag without modifying files. A real release updates `src/plugin.json` and `RELEASE-NOTES.md`, runs `make build` and `make check`, commits the result as `chore(release): release vX.Y.Z`, and creates an annotated `vX.Y.Z` tag locally. It stops before pushing and prints the `git push` command.
 
 ## License
 
