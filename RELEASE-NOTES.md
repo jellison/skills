@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Agents can make local commits for their own work on a feature branch without asking, whether or not you use the SDLC skills.
+
 ## v0.2.0 (2026-12-07)
 
 - Antigravity CLI can now install the same six skills and lifecycle hooks from `plugins/antigravity`. Claude Code, Codex CLI, and Antigravity share feature worktrees, `intent.md`, `review.md`, and review lenses.

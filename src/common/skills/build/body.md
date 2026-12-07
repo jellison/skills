@@ -27,7 +27,7 @@ When it holds the session, its message names what is missing and the next review
 
 ## Loop until it passes
 
-1. **Implement** through subagents working here. Commit as you go.
+1. **Implement** through subagents working here. You and the implementers may each commit your own work to the feature branch as you go, without asking the owner.
 2. **Verify** each criterion, then check it off with its evidence.
 3. **Review** in rounds. Before each round, take its range and floor from `round` and `round-start` in `review.md`:
    - **Round 1** reviews the whole branch, `<base>...HEAD` where `<base>` is the default branch, with no floor. Fix every finding.

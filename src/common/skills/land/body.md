@@ -17,7 +17,7 @@ Names used below:
 
 ## Check the starting point
 
-- `<here>` must have no uncommitted changes to tracked files. If it has some, stop and ask the owner whether to commit them first.
+- Before rebasing, `<here>` must have no uncommitted changes to tracked files. On the feature branch, you may commit your own pending changes for this task. If other tracked edits remain, stop and ask the owner how to handle them.
 - **Local, from a linked worktree**: the main checkout must already be on `<branch>` with no uncommitted changes to tracked files. Check it with `git -C <main-checkout> status` without leaving the worktree. If it isn't ready, stop and tell the owner what to switch or commit; don't change the main checkout's branch yourself.
 - **Local, from the main checkout**: `<branch>` must exist locally. You will switch to it at the end.
 - **PR**: `git remote get-url origin` must succeed. If there is no `origin` remote, stop and say so plainly. `gh` must be installed and signed in (`gh auth status`). Run `git fetch origin`; the target is `origin/<base>`.

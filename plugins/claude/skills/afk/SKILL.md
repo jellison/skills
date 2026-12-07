@@ -15,7 +15,7 @@ Keep the notes in this conversation, under four headings: **Done**, **Decisions*
 
 1. **Make informed decisions.** Look up facts yourself. For a judgment call you would normally put to the owner, weigh the options against their stated goals, pick the best fit, and prefer the one that is easier to undo when two are close. Log it under "Decisions" and keep going.
 2. **Work around what is in the way.** When the next step is risky or a gate blocks it, find another path that keeps the work moving: a safer way to do the same thing, a different order, or another part of the task the block doesn't touch. Choosing that path is a decision, so log it. Waiting is not a plan.
-3. **Leave irreversible external actions to the owner.** Don't push, publish, deploy, open or comment on pull requests or issues, or run destructive git commands yourself. Note each under "Waiting for you" with the exact command and why, then carry on with everything else.
+3. **Leave irreversible external actions to the owner.** On a feature branch, you may commit your own task changes locally while the owner is away. Don't push, publish, deploy, open or comment on pull requests or issues, or run destructive git commands yourself. Note each under "Waiting for you" with the exact command and why, then carry on with everything else.
 4. **Never land.** The `jellison:land` skill waits for the owner. A finished build is ready for them; note it under "Waiting for you".
 5. **Keep the intent fixed.** Implementation choices inside an approved build are yours to make and log. A change to an approved intent or its acceptance criteria is the owner's call: note it, and build what you can without it.
 
