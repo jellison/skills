@@ -28,3 +28,5 @@ jobs:
         run: python3 scripts/check-codex.py
       - name: Check the Antigravity plugin
         run: python3 scripts/check-agy.py
+      - name: Check the release script
+        run: python3 scripts/check-release.py

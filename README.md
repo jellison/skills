@@ -74,11 +74,11 @@ make build
 make check
 ```
 
-`make check` verifies that generated bundles match `src/` and runs the Claude Code, Codex, and Antigravity plugin checks. Run `make version` to print the current version, or `make help` to list all targets.
+`make check` verifies that generated bundles match `src/` and runs the Claude Code, Codex, Antigravity, and release script checks. Run `make version` to print the current version, or `make help` to list all targets.
 
 ### Releasing
 
-Cut a release from a clean `main` branch after adding entries under `## Unreleased` in `RELEASE-NOTES.md`:
+Cut a release from a clean `main` branch:
 
 ```bash
 make release-patch                  # 0.1.0 -> 0.1.1
@@ -87,7 +87,9 @@ make release-major                  # 0.1.0 -> 1.0.0
 make release VERSION=0.2.0          # explicit version (optional leading v)
 ```
 
-Pass `DRY_RUN=1` to any release target to preview the version bump, heading change, commit, and tag without modifying files. A real release updates `src/plugin.json` and `RELEASE-NOTES.md`, runs `make build` and `make check`, commits the result as `chore(release): release vX.Y.Z`, and creates an annotated `vX.Y.Z` tag locally. It stops before pushing and prints the `git push` command.
+The release script generates entries in `RELEASE-NOTES.md` from non-merge commits since the last `vX.Y.Z` tag, skipping `chore(release):` commits. If `RELEASE-NOTES.md` already has a non-empty `## Unreleased` section, the script promotes those custom notes instead.
+
+Pass `DRY_RUN=1` to any release target to preview the version bump, release notes, commit, and tag without modifying files. A real release updates `src/plugin.json` and `RELEASE-NOTES.md`, runs `make build` and `make check`, commits the result as `chore(release): release vX.Y.Z`, and creates an annotated `vX.Y.Z` tag locally. It stops before pushing and prints the `git push` command.
 
 ## License
 

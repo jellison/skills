@@ -10,6 +10,7 @@ Usage:
 """
 
 import argparse
+from dataclasses import dataclass
 from datetime import date
 import json
 from pathlib import Path
@@ -23,16 +24,27 @@ RELEASE_NOTES = ROOT / "RELEASE-NOTES.md"
 
 BUMPS = ("patch", "minor", "major")
 SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+RELEASE_COMMIT_RE = re.compile(r"^chore\(release\)!?:", re.IGNORECASE)
 
 
 class ReleaseError(Exception):
     """Expected release preflight or execution failure."""
 
 
-def run_capture(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+@dataclass(frozen=True)
+class PreparedReleaseNotes:
+    """Updated RELEASE-NOTES.md text and section metadata for a release."""
+
+    text: str
+    heading: str
+    source: str
+    entries: tuple[str, ...]
+
+
+def run_capture(cmd: list[str], *, cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         cmd,
-        cwd=ROOT,
+        cwd=cwd,
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -98,8 +110,92 @@ def git_tag_exists(tag: str) -> bool:
     return proc.returncode == 0
 
 
-def prepare_release_notes(text: str, target_version: str, release_date: str) -> tuple[str, str]:
-    """Validate RELEASE-NOTES.md and return (updated_text, new_heading)."""
+def git_latest_semver_tag(*, cwd: Path = ROOT) -> str | None:
+    proc = run_capture(
+        ["git", "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*.[0-9]*.[0-9]*"],
+        cwd=cwd,
+    )
+    if proc.returncode != 0:
+        return None
+    tag = proc.stdout.strip()
+    return tag or None
+
+
+def filter_commit_subjects(subjects: list[str] | tuple[str, ...]) -> list[str]:
+    filtered: list[str] = []
+    for raw in subjects:
+        subject = raw.strip()
+        if not subject:
+            continue
+        if RELEASE_COMMIT_RE.match(subject):
+            continue
+        filtered.append(subject)
+    return filtered
+
+
+def git_commit_subjects_since(last_tag: str | None, *, cwd: Path = ROOT) -> list[str]:
+    commit_range = f"{last_tag}..HEAD" if last_tag else "HEAD"
+    proc = run_capture(
+        ["git", "log", "--no-merges", "--format=%s", commit_range],
+        cwd=cwd,
+    )
+    if proc.returncode != 0:
+        raise ReleaseError(f"git log failed: {proc.stderr.strip()}")
+    return filter_commit_subjects(proc.stdout.splitlines())
+
+
+def _trim_blank_edges(lines: list[str]) -> list[str]:
+    start = 0
+    end = len(lines)
+    while start < end and not lines[start].strip():
+        start += 1
+    while end > start and not lines[end - 1].strip():
+        end -= 1
+    return lines[start:end]
+
+
+def _format_generated_section(
+    before: list[str],
+    after: list[str],
+    heading: str,
+    bullets: list[str],
+    eol: str,
+) -> str:
+    trimmed_before = list(before)
+    while trimmed_before and not trimmed_before[-1].strip():
+        trimmed_before.pop()
+    if trimmed_before and not trimmed_before[-1].endswith(("\n", "\r\n")):
+        trimmed_before[-1] += eol
+
+    trimmed_after = list(after)
+    while trimmed_after and not trimmed_after[0].strip():
+        trimmed_after.pop(0)
+
+    section = [f"{heading}{eol}", eol] + [f"{bullet}{eol}" for bullet in bullets]
+
+    parts: list[str] = []
+    if trimmed_before:
+        parts.extend(trimmed_before)
+        parts.append(eol)
+    parts.extend(section)
+    if trimmed_after:
+        parts.append(eol)
+        parts.extend(trimmed_after)
+
+    result = "".join(parts)
+    if not result.endswith(("\n", "\r\n")):
+        result += eol
+    return result
+
+
+def prepare_release_notes(
+    text: str,
+    target_version: str,
+    release_date: str,
+    commit_subjects: list[str] | tuple[str, ...] | None = None,
+    last_tag: str | None = None,
+) -> PreparedReleaseNotes:
+    """Validate RELEASE-NOTES.md and return updated text with the new release section."""
     lines = text.splitlines(keepends=True)
     duplicate_re = re.compile(rf"^## v{re.escape(target_version)}(?:\s|$)")
     for line in lines:
@@ -112,38 +208,86 @@ def prepare_release_notes(text: str, target_version: str, release_date: str) -> 
         idx for idx, line in enumerate(lines)
         if re.fullmatch(r"## Unreleased[ \t]*", line.rstrip("\r\n"))
     ]
-    if not unreleased_indices:
-        raise ReleaseError("RELEASE-NOTES.md does not contain an '## Unreleased' heading")
     if len(unreleased_indices) > 1:
         raise ReleaseError("RELEASE-NOTES.md contains multiple '## Unreleased' headings")
 
-    start = unreleased_indices[0]
-    end = len(lines)
-    for idx in range(start + 1, len(lines)):
-        stripped = lines[idx].rstrip("\r\n")
-        if stripped.startswith("## ") or stripped.startswith("# "):
-            end = idx
-            break
+    new_heading = f"## v{target_version} ({release_date})"
+    eol = "\r\n" if "\r\n" in text else "\n"
 
-    section_lines = lines[start + 1 : end]
-    if not any(line.strip() for line in section_lines):
-        raise ReleaseError(
-            "RELEASE-NOTES.md has an empty '## Unreleased' section; "
-            "add release notes before releasing"
+    if unreleased_indices:
+        start = unreleased_indices[0]
+        end = len(lines)
+        for idx in range(start + 1, len(lines)):
+            stripped = lines[idx].rstrip("\r\n")
+            if stripped.startswith("## ") or stripped.startswith("# "):
+                end = idx
+                break
+
+        section_lines = lines[start + 1 : end]
+        if any(line.strip() for line in section_lines):
+            original = lines[start]
+            if original.endswith("\r\n"):
+                heading_eol = "\r\n"
+            elif original.endswith("\n"):
+                heading_eol = "\n"
+            else:
+                heading_eol = ""
+
+            updated_lines = list(lines)
+            updated_lines[start] = new_heading + heading_eol
+            entries = tuple(_trim_blank_edges([line.rstrip("\r\n") for line in section_lines]))
+            return PreparedReleaseNotes(
+                text="".join(updated_lines),
+                heading=new_heading,
+                source="unreleased",
+                entries=entries,
+            )
+
+        subjects = filter_commit_subjects(commit_subjects or [])
+        if not subjects:
+            since = f"since {last_tag}" if last_tag else "in git history"
+            raise ReleaseError(
+                "RELEASE-NOTES.md has an empty '## Unreleased' section and "
+                f"no non-release commits were found {since}"
+            )
+        bullets = [f"- {subject}" for subject in subjects]
+        updated_text = _format_generated_section(
+            lines[:start], lines[end:], new_heading, bullets, eol
+        )
+        return PreparedReleaseNotes(
+            text=updated_text,
+            heading=new_heading,
+            source="commits",
+            entries=tuple(bullets),
         )
 
-    original = lines[start]
-    if original.endswith("\r\n"):
-        eol = "\r\n"
-    elif original.endswith("\n"):
-        eol = "\n"
-    else:
-        eol = ""
+    subjects = filter_commit_subjects(commit_subjects or [])
+    if not subjects:
+        since = f"since {last_tag}" if last_tag else "in git history"
+        raise ReleaseError(
+            "RELEASE-NOTES.md has no '## Unreleased' section and "
+            f"no non-release commits were found {since}"
+        )
 
-    new_heading = f"## v{target_version} ({release_date})"
-    updated_lines = list(lines)
-    updated_lines[start] = new_heading + eol
-    return "".join(updated_lines), new_heading
+    bullets = [f"- {subject}" for subject in subjects]
+    first_h2 = next(
+        (idx for idx, line in enumerate(lines) if line.rstrip("\r\n").startswith("## ")),
+        None,
+    )
+    if first_h2 is not None:
+        before = lines[:first_h2]
+        after = lines[first_h2:]
+    else:
+        before = lines
+        after = []
+
+    updated_text = _format_generated_section(before, after, new_heading, bullets, eol)
+    return PreparedReleaseNotes(
+        text=updated_text,
+        heading=new_heading,
+        source="commits",
+        entries=tuple(bullets),
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -198,9 +342,15 @@ def main(argv: list[str] | None = None) -> int:
             raise ReleaseError(f"git tag '{tag}' already exists")
 
         release_date = date.today().isoformat()
+        last_tag = git_latest_semver_tag()
+        commit_subjects = git_commit_subjects_since(last_tag)
         notes_text = RELEASE_NOTES.read_text(encoding="utf-8")
-        updated_notes, new_heading = prepare_release_notes(
-            notes_text, target_version, release_date
+        prepared = prepare_release_notes(
+            notes_text,
+            target_version,
+            release_date,
+            commit_subjects=commit_subjects,
+            last_tag=last_tag,
         )
 
         # Working-tree and branch checks fail fast on a real release, and warn on --dry-run.
@@ -235,11 +385,22 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  - {warning}")
             else:
                 print("\nPreflight: clean working tree on branch 'main'.")
+            if prepared.source == "unreleased":
+                notes_desc = f'promoted from "## Unreleased" -> "{prepared.heading}"'
+            elif last_tag:
+                notes_desc = f'generated from commits since {last_tag} -> "{prepared.heading}"'
+            else:
+                notes_desc = f'generated from commits in git history -> "{prepared.heading}"'
             print(f"\nVersion:       {current_version} -> {target_version}")
             print(f"Plugin JSON:   src/plugin.json (\"version\": \"{target_version}\")")
-            print(f"Release notes: RELEASE-NOTES.md (\"## Unreleased\" -> \"{new_heading}\")")
+            print(f"Release notes: RELEASE-NOTES.md ({notes_desc})")
             print(f"Commit:        {commit_message}")
             print(f"Tag:           {tag} (annotated)")
+            print("\nRelease notes preview:")
+            print(f"  {prepared.heading}")
+            print()
+            for entry in prepared.entries:
+                print(f"  {entry}" if entry else "")
             print("\nCommands that would run:")
             print("  make build")
             print("  make check")
@@ -253,7 +414,7 @@ def main(argv: list[str] | None = None) -> int:
         # Mutate source files, then regenerate and verify before committing.
         plugin_data["version"] = target_version
         PLUGIN_JSON.write_text(json.dumps(plugin_data, indent=2) + "\n", encoding="utf-8")
-        RELEASE_NOTES.write_text(updated_notes, encoding="utf-8")
+        RELEASE_NOTES.write_text(prepared.text, encoding="utf-8")
 
         run_stream(["make", "build"])
         run_stream(["make", "check"])
