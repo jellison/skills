@@ -1,5 +1,10 @@
 # Release notes
 
+## v0.3.0 (2026-12-08)
+
+- feat(release): generate release notes from commits since last tag
+- feat(build): add upfront design, paper review, and slicing phase
+
 ## v0.2.1 (2026-12-07)
 
 - Agents can make local commits for their own work on a feature branch without asking, whether or not you use the SDLC skills.

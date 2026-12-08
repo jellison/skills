@@ -1,6 +1,6 @@
 {
   "name": "jellison",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Engineering skills for Claude Code, Codex, and Antigravity, including an intent, build, and land workflow with build and review gates",
   "author": {
     "name": "jellison"
