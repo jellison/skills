@@ -1,6 +1,6 @@
 ---
 name: build
-description: Use when an approved intent.md is committed and the owner says to build it. Runs the implement-review loop until every acceptance criterion holds
+description: Use when an approved intent.md is committed and the owner says to build it. Plans the design, implements in slices, and runs the review loop until every acceptance criterion holds
 hooks:
   Stop:
     - hooks:
@@ -36,9 +36,32 @@ While `review.md` says `status: building`, a Stop hook holds this session until 
 
 When it holds the session, its message names what is missing and the next review round's range and floor.
 
+## Plan before coding
+
+Skip formal planning only for trivial, localized changes (no new modules, interfaces, or structural choices), or on resume when implementation is already complete or in review rounds (unless remaining work needs a plan). On resume, if a committed `docs/sdlc/<slug>/plan.md` already exists, reuse it instead of redesigning from scratch; update and commit it only when implementation reveals a real mismatch.
+
+Otherwise, explore the relevant codebase through read-only subagents before writing production code, then write `docs/sdlc/<slug>/plan.md` as a short architectural blueprint (not copy-pasted code) covering:
+
+- **Codebase context:** relevant repo patterns, conventions, existing helpers, and architecture rules in `CLAUDE.md`, `AGENTS.md`, ADRs, and docs
+- **Design and boundaries:** chosen structure, single responsibilities, key interfaces and contracts, and state ownership
+- **File map:** which files will be created or modified and what each owns
+- **Slices:** ordered, small, independently testable implementation slices
+
+Before writing production code, dispatch fresh read-only reviewer subagent(s) with no prior conversation history to paper-review `plan.md`. Use Explore subagents (file-reading tools only). Give each reviewer `intent.md`, `plan.md`, and repository access to critique:
+
+- **Design soundness:** cohesion, module boundaries, separation of concerns, dependency direction, state placement, clean interfaces, repo fit, and testability without hacks
+- **Simplicity:** unnecessary layers or abstractions, duplicating existing repo utilities, scope creep beyond `intent.md`, or a simpler design that reaches the same outcome
+
+Revise `plan.md` once for substantive findings, commit it, and move straight into implementation without pausing for owner approval (owner design constraints belong in `intent.md`).
+
 ## Loop until it passes
 
-1. **Implement** through subagents working here. You and the implementers may each commit your own work to the feature branch as you go, without asking the owner.
+1. **Implement** through subagents working here, moving through the plan's slices in order (or straight from `intent.md` when formal planning was skipped). Run slices in parallel only when their edits and slice-level checks touch disjoint files and concerns without sharing mutable build, codegen, or test outputs. Give each implementer `intent.md`, `plan.md` when present, and its slice, and require it to:
+   - uphold the plan's boundaries and sound design principles (cohesive units, clear responsibilities, repo conventions, no duplication or hacks)
+   - implement and test its slice before reporting back
+   - stop and report back rather than kludging if the codebase contradicts the plan
+
+   When an implementer reports a mismatch, update and commit `plan.md` before continuing. You and sequential implementers may commit your own work to the feature branch as you go, without asking the owner. Parallel implementers run only isolated checks, leaving shared builds, codegen, and git commits to you after the batch finishes.
 2. **Verify** each criterion, then check it off with its evidence.
 3. **Review** in rounds. Before each round, take its range and floor from `round` and `round-start` in `review.md`:
    - **Round 1** reviews the whole branch, `<base>...HEAD` where `<base>` is the default branch, with no floor. Fix every finding.
