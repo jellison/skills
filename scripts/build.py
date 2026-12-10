@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 COMMON = SRC / "common"
 TARGETS = SRC / "targets"
+TARGET_NAMES = ("claude", "codex", "antigravity")
 
 SLOT_RE = re.compile(r"\{\{([a-z0-9_]+)\}\}")
 
@@ -141,7 +142,12 @@ def build_all(stage: Path) -> None:
         },
     )
 
-    for target in ("claude", "codex", "antigravity"):
+    for skill, meta in skills_meta.items():
+        unknown = set(meta.get("targets", ())) - set(TARGET_NAMES)
+        if unknown:
+            raise ValueError(f"Skill '{skill}' names unknown targets: {sorted(unknown)}")
+
+    for target in TARGET_NAMES:
         tdir = TARGETS / target
         out = stage / "plugins" / target
         snippets = json.loads((tdir / "snippets.json").read_text(encoding="utf-8"))
@@ -172,9 +178,14 @@ def build_all(stage: Path) -> None:
         copy_file(COMMON / "lib.sh", out / "hooks" / "lib.sh", executable=False)
         for hook_script in sorted((tdir / "hooks").glob("*.sh")):
             copy_file(hook_script, out / "hooks" / hook_script.name, executable=True)
+        # The voice library ships only beside the adapter that sources it.
+        if (tdir / "hooks" / "voice.sh").exists():
+            copy_file(COMMON / "voice-lib.sh", out / "hooks" / "voice-lib.sh", executable=False)
 
         # Skills
         for skill, meta in skills_meta.items():
+            if target not in meta.get("targets", TARGET_NAMES):
+                continue
             body_tpl = (COMMON / "skills" / skill / "body.md").read_text(encoding="utf-8")
             content = render_frontmatter(skill, meta, target) + render_body(skill, body_tpl, snippets)
             write_text(out / "skills" / skill / "SKILL.md", content)

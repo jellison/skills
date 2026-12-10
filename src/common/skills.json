@@ -27,5 +27,12 @@
     "argument_hint": "What will the next session be used for?",
     "disable_model_invocation": true,
     "codex_allow_implicit": false
+  },
+  "voice": {
+    "description": "Use only when the user runs it. Lists, sets, or turns off a persona voice for chat replies, such as pirate or noir. A hook applies the command; written work stays in the normal style",
+    "argument_hint": "[<voice> | off]",
+    "disable_model_invocation": true,
+    "codex_allow_implicit": false,
+    "targets": ["claude", "codex"]
   }
 }

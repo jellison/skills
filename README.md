@@ -1,6 +1,6 @@
 # Software engineering skills for Claude Code, Codex, and Antigravity
 
-The `jellison` plugin takes a change from an agreed intent to a reviewed commit. Use `intent`, `build`, and `land` together, or run `land` on an existing branch. The other three skills work independently.
+The `jellison` plugin takes a change from an agreed intent to a reviewed commit. Use `intent`, `build`, and `land` together, or run `land` on an existing branch. The other skills work independently.
 
 ## Install
 
@@ -18,7 +18,7 @@ codex plugin marketplace add jellison/skills
 codex plugin add jellison@jellison-plugins
 ```
 
-Open Codex and use `/hooks` to review and trust the plugin’s SessionStart, UserPromptSubmit, and Stop hooks. Codex skips untrusted hooks. Start a fresh session to get the startup guidance. [Codex hook documentation](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
+Open Codex and use `/hooks` to review and trust the plugin’s SessionStart, UserPromptSubmit, and Stop hooks. Codex skips untrusted hooks, and it marks a new or changed hook for review, so check `/hooks` again after you update the plugin. Until the voice hook is trusted, `$jellison:voice` changes nothing. Start a fresh session to get the startup guidance. [Codex hook documentation](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)
 
 For **Antigravity**, install the Antigravity bundle from this repository or a local clone.
 
@@ -36,7 +36,7 @@ Start a fresh `agy` session after installing so `SessionStart` loads the workflo
 
 ## Skills
 
-Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` in Codex. For example, `$jellison:review main...HEAD --min critical` reviews the branch for critical findings.
+Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` in Codex. Every skill except `voice` runs on all three. For example, `$jellison:review main...HEAD --min critical` reviews the branch for critical findings.
 
 | Skill | Who starts it | What it does |
 | :- | :- | :- |
@@ -46,6 +46,7 @@ Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` 
 | `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
 | `afk [task]` | You | Keeps working while you are away and reports decisions when it finishes. Leaves landing to you. |
 | `handoff [next focus]` | You | Writes a handoff to a unique file in `/tmp` for another session. |
+| `voice [<voice> \| off]` | You | Sets, lists, or turns off a persona for chat replies, in Claude Code and Codex only. |
 
 ## The SDLC workflow
 
@@ -63,7 +64,25 @@ git worktree remove <path> && git branch -D <branch>
 
 ### Hooks
 
-Session start provides the workflow, subagent guidance, default branch, and features in flight. Build entry checks that the intent is committed, has no pending edits, and includes acceptance criteria. During an active build, the stop gate checks the evidence, worktree, and passing review before the session can finish. A blocked build records why it needs the owner and can be resumed later.
+Session start provides the workflow, subagent guidance, default branch, and features in flight. Build entry checks that the intent is committed, has no pending edits, and includes acceptance criteria. During an active build, the stop gate checks the evidence, worktree, and passing review before the session can finish. A blocked build records why it needs the owner and can be resumed later. The voice hook runs on every prompt in Claude Code and Codex. It adds nothing while no voice is on, adds the chosen persona while one is, and applies the `voice` command when you type it.
+
+## Chat voices
+
+The `voice` command gives chat replies a persona, for fun. No voice is on until you choose one, and only you can run the command. In Codex, type `$jellison:voice` in place of `/jellison:voice`.
+
+- `/jellison:voice` lists the voices and shows the current one.
+- `/jellison:voice <name>` turns on a voice.
+- `/jellison:voice off` turns the voice off.
+
+The voices are `cowboy`, `nature-documentary`, `noir`, `pirate`, `shakespeare`, `sportscaster`, `theo-von`, `victorian`, and `yo-dawg`. Type the name exactly as listed. Any other argument changes nothing, and the reply lists the voices.
+
+A voice changes the tone of chat replies and nothing else. Code, shell commands, file contents, commit messages, pull request text, documents saved to disk, and prompts to subagents stay in the normal style. Every fact, error, and test result still appears.
+
+`theo-von` tells one made-up story per reply and may swear at the situation or the code, never at you.
+
+One setting, `~/.config/jellison/voice`, holds your choice. Claude Code and Codex share it, as do every project and session. A change takes effect in each open session on its next prompt.
+
+Antigravity does not have `voice`, because it has no hook that fires once per prompt.
 
 ## Contributing
 
@@ -74,7 +93,7 @@ make build
 make check
 ```
 
-`make check` verifies that generated bundles match `src/` and runs the Claude Code, Codex, Antigravity, and release script checks. Run `make version` to print the current version, or `make help` to list all targets.
+`make check` verifies that generated bundles match `src/` and runs the Claude Code, Codex, Antigravity, voice, and release script checks. Run `make version` to print the current version, or `make help` to list all targets.
 
 ### Releasing
 

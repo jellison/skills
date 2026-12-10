@@ -9,6 +9,13 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/voice.sh", "timeout": 10 }
+        ]
+      }
+    ],
     "UserPromptExpansion": [
       {
         "matcher": "^jellison:build$",
