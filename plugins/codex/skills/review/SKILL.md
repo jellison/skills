@@ -1,10 +1,10 @@
 ---
 name: review
-description: Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder, in parallel subagents, and returns merged findings tagged with lens and severity
+description: Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder and each language lens that matches the changed files, in parallel subagents, and returns merged findings tagged with lens and severity
 argument-hint: "[<range> | <branch> | <PR number>] [--min critical|nice-to-have|nit]"
 ---
 
-Review a change through each lens in the `lenses/` directory beside this SKILL.md and return what they find. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a PR. The only things you write are the review's own files outside the repository and, for a PR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
+Review a change through each lens in the `lenses/` directory beside this SKILL.md, and through each lens in the `language-lenses/` directory beside it that names files in the change, and return what they find. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a PR. The only things you write are the review's own files outside the repository and, for a PR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
 
 The invoking session coordinates the review. The lens reports are long, and only the merged list should reach the caller. If independent reviewers are unavailable, report the review as incomplete.
 
@@ -42,7 +42,14 @@ If none says what the change is for, there is no intent, and the reviewers are t
 
 ## Start the reviewers
 
-List `lenses/` beside this SKILL.md. Start one independent reviewer per lens, in parallel up to the host's concurrency limit. Wait for every report before merging. If a reviewer fails, retry it or report the review as incomplete.
+Settle the full list of lenses before you start any reviewer:
+
+- every file in `lenses/` beside this SKILL.md
+- each file in `language-lenses/` beside it whose opening "Runs when" sentence matches the changed files
+
+The changed files are the ones in the diff you wrote, plus the untracked files you listed. Apply each "Runs when" sentence as written. Open a changed file only when the sentence gives a test on its contents, and open it from the root you give the reviewers.
+
+Then start one independent reviewer per lens on that list, in parallel up to the host's concurrency limit. A language lens gets the same inputs as any other lens. Wait for every report before merging. If a reviewer fails, retry it or report the review as incomplete.
 
 Codex cannot give a subagent a read-only sandbox of its own: each one inherits this session's sandbox, which can usually write. In Codex the read-only rule holds by instruction only, not by a sandbox, so check the repository before and after the reviewers run.
 
@@ -68,6 +75,8 @@ Give each reviewer:
 
 When several lenses report the same problem at the same place, keep one finding: list every lens that found it, take the highest severity, and keep the clearest explanation. Apply the floor after merging, dropping findings below it. With no floor, keep everything. Severities rank critical, then nice-to-have, then nit.
 
+A lens's name is the title on the first line of its lens file, not the file's name. Use that name in each finding's tag and in the closing line.
+
 Return the findings, critical first, in this form:
 
 ```text
@@ -77,4 +86,4 @@ Return the findings, critical first, in this form:
   Fix:  <suggested fix>
 ```
 
-End with one line naming the lenses that found nothing or stopped early, and how many findings the floor dropped. When nothing is left, say `No findings at or above <floor>.` (or `No findings.` with no floor) followed by that line.
+End with one line naming the lenses that found nothing or stopped early, the language lenses that ran (not those that did not match), each source a reviewer reported under `Sources not read:`, and how many findings the floor dropped. When nothing is left, say `No findings at or above <floor>.` (or `No findings.` with no floor) followed by that line.

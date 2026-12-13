@@ -43,10 +43,14 @@ Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` 
 | `intent [change]` | You, or the agent once you agree | Interviews you and records the acceptance criteria in an approved intent. |
 | `build` | You or the agent | Plans the design in `plan.md`, paper-reviews it, implements in slices, verifies each criterion, and reviews the result in rounds. |
 | `land <branch>` or `land pr [base]` | You, or the agent when you ask it to land | Lands the current branch locally or opens a pull request. |
-| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
+| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens, and a language lens, such as the Go Expert, joins when the change has files in its language. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
 | `afk [task]` | You | Keeps working while you are away and reports decisions when it finishes. Leaves landing to you. |
 | `handoff [next focus]` | You | Writes a handoff to a unique file in `/tmp` for another session. |
 | `voice [<voice> \| off]` | You | Sets, lists, or turns off a persona for chat replies, in Claude Code and Codex only. |
+
+The Go Expert holds changed Go to the Go project's own style guides and its standard library, which [`src/common/language-lenses/go.md`](src/common/language-lenses/go.md) names, and to any Go rules the repository sets for itself. It reads those sources online when it can and uses its own knowledge when it cannot. The review's closing line then names each source it went without.
+
+Reviewers on every review can fetch web pages while they read the code under review, including pull requests from people you do not know. Text planted in such a pull request could try to steer a reviewer into fetching an address that carries your code out. Claude Code asks you to approve a fetch unless your settings already allow the site. To allow the Go site ahead of time, add the permission rule `WebFetch(domain:go.dev)` to `permissions.allow` in your Claude Code settings. In Codex and Antigravity, your sandbox and permission settings decide whether a reviewer can reach the network and whether you are asked first.
 
 ## The SDLC workflow
 
@@ -94,6 +98,8 @@ make check
 ```
 
 `make check` verifies that generated bundles match `src/` and runs the Claude Code, Codex, Antigravity, voice, and release script checks. Run `make version` to print the current version, or `make help` to list all targets.
+
+To add a lens for another language, add a file to `src/common/language-lenses/`, then run `make build` and `make check` as for any change under `src/`. The file opens with a title, which is the lens's name in review findings, and then a sentence starting "Runs when" that says which changed files start the lens. The build fails without that sentence.
 
 ### Releasing
 

@@ -106,6 +106,15 @@ def build_all(stage: Path) -> None:
     lenses = sorted((COMMON / "lenses").glob("*.md"))
     if not lenses:
         raise RuntimeError("No review lenses found in src/common/lenses")
+    # The review skill starts a language lens by its opening "Runs when" sentence.
+    language_lenses = sorted((COMMON / "language-lenses").glob("*.md"))
+    for lens in language_lenses:
+        lines = [line for line in lens.read_text(encoding="utf-8").splitlines() if line.strip()]
+        if len(lines) < 2 or not lines[0].startswith("# ") or not lines[1].startswith("Runs when"):
+            raise RuntimeError(
+                f"Language lens {lens.relative_to(ROOT)} must open with a '# ' title "
+                "followed by a sentence that starts with 'Runs when'"
+            )
 
     # Root marketplace manifests
     write_json(
@@ -161,7 +170,7 @@ def build_all(stage: Path) -> None:
                 "name: review-lens\n"
                 "description: Read-only reviewer that judges one change through one lens file. "
                 "Started by the jellison review skill, one per lens, in parallel\n"
-                "tools: Read, Grep, Glob\n"
+                "tools: Read, Grep, Glob, WebFetch\n"
                 "---\n\n"
                 + review_lens_body
             )
@@ -200,6 +209,8 @@ def build_all(stage: Path) -> None:
             if skill == "review":
                 for lens in lenses:
                     copy_file(lens, out / "skills" / "review" / "lenses" / lens.name)
+                for lens in language_lenses:
+                    copy_file(lens, out / "skills" / "review" / "language-lenses" / lens.name)
                 if target in ("codex", "antigravity"):
                     write_text(out / "skills" / "review" / "review-lens.md", review_lens_body)
 

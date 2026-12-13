@@ -13,7 +13,7 @@
     "codex_allow_implicit": true
   },
   "review": {
-    "description": "Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder, in parallel subagents, and returns merged findings tagged with lens and severity",
+    "description": "Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder and each language lens that matches the changed files, in parallel subagents, and returns merged findings tagged with lens and severity",
     "argument_hint": "[<range> | <branch> | <PR number>] [--min critical|nice-to-have|nit]"
   },
   "afk": {

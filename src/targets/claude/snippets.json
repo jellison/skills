@@ -13,7 +13,7 @@
   },
   "review": {
     "isolation_note": "This skill runs in a fork.",
-    "reviewer_dispatch": "Use foreground `jellison:review-lens` subagents. Each already carries the reviewer brief and has only file-reading tools."
+    "reviewer_dispatch": "Use foreground `jellison:review-lens` subagents. Each already carries the reviewer brief and can read files and fetch web pages, and nothing else."
   },
   "voice": {
     "missing_note": "Then name the likely causes: the command was not typed in full as `/jellison:voice` at the start of the prompt, the plugin's hooks are off, or `jq` is not installed."
