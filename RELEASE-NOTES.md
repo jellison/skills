@@ -1,5 +1,12 @@
 # Release notes
 
+## v0.4.0 (2026-12-12)
+
+- feat(land): remove the worktree automatically in Codex and Antigravity
+- fix(review): let the review fork wait for its reviewers in Claude Code
+- feat(review): add language lenses, starting with a Go Expert
+- feat(voice): add opt-in chat voices for Claude Code and Codex
+
 ## v0.3.0 (2026-12-08)
 
 - feat(release): generate release notes from commits since last tag
