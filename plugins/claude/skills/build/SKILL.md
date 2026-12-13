@@ -68,7 +68,7 @@ Revise `plan.md` once for substantive findings, commit it, and move straight int
    - **Round 2** reviews `<round-start>..HEAD` with `--min nice-to-have`.
    - **Round 3 and later** review `<round-start>..HEAD` with `--min critical`.
 
-   The loop ends when a round returns nothing at or above its floor. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. Follow the review skill’s dispatch instructions and use its merged findings. Start fixer subagents for what it returns; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
+   The loop ends when a round returns nothing at or above its floor. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. Follow the review skill’s dispatch instructions and use its merged findings. If the host runs the review in the background, the findings arrive after the skill call returns: wait for them before you start fixers, and change no code meanwhile. Start fixer subagents for what it returns; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
    - After a round with findings at or above its floor, set `round` to the next number and `round-start` to the HEAD that round reviewed.
    - When a round returns nothing at or above its floor, set `reviewed` to the HEAD it reviewed, set `round` back to 1, clear `round-start`, and commit.
 

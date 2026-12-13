@@ -13,7 +13,7 @@
   },
   "review": {
     "isolation_note": "This skill runs in a fork.",
-    "reviewer_dispatch": "Use foreground `jellison:review-lens` subagents. Each already carries the reviewer brief and can read files and fetch web pages, and nothing else."
+    "reviewer_dispatch": "Use `jellison:review-lens` subagents. Each already carries the reviewer brief and can read files and fetch web pages, and nothing else. Claude Code may start them in the background and send you each report as it finishes. While reports are still owed, end each turn with one line that says how many, and give no findings yet. Never write a reviewer's report or its completion notice yourself: merge only what the reviewers send, and return only when the last report is in."
   },
   "voice": {
     "missing_note": "Then name the likely causes: the command was not typed in full as `/jellison:voice` at the start of the prompt, the plugin's hooks are off, or `jq` is not installed."

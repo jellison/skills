@@ -4,7 +4,6 @@ description: Use when asked to review a change, by the owner or by the build ski
 argument-hint: "[<range> | <branch> | <PR number>] [--min critical|nice-to-have|nit]"
 context: fork
 agent: general-purpose
-background: false
 ---
 
 Review a change through each lens in the `lenses/` directory beside this SKILL.md, and through each lens in the `language-lenses/` directory beside it that names files in the change, and return what they find. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a PR. The only things you write are the review's own files outside the repository and, for a PR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
@@ -54,7 +53,7 @@ The changed files are the ones in the diff you wrote, plus the untracked files y
 
 Then start one independent reviewer per lens on that list, in parallel up to the host's concurrency limit. A language lens gets the same inputs as any other lens. Wait for every report before merging. If a reviewer fails, retry it or report the review as incomplete.
 
-Use foreground `jellison:review-lens` subagents. Each already carries the reviewer brief and can read files and fetch web pages, and nothing else.
+Use `jellison:review-lens` subagents. Each already carries the reviewer brief and can read files and fetch web pages, and nothing else. Claude Code may start them in the background and send you each report as it finishes. While reports are still owed, end each turn with one line that says how many, and give no findings yet. Never write a reviewer's report or its completion notice yourself: merge only what the reviewers send, and return only when the last report is in.
 
 Give each reviewer:
 

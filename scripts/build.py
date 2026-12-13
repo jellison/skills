@@ -60,7 +60,6 @@ def render_frontmatter(name: str, meta: dict, target: str) -> str:
             lines.extend([
                 "context: fork",
                 "agent: general-purpose",
-                "background: false",
             ])
     lines.append("---")
     return "\n".join(lines) + "\n\n"
