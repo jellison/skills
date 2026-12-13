@@ -60,7 +60,7 @@ Reviewers on every review can fetch web pages while they read the code under rev
 
 All three harnesses share the same feature worktrees and the same `intent.md`, `plan.md`, and `review.md` files. To pick up a feature in a different harness later, start that harness in the feature's worktree.
 
-A local land removes the worktree and feature branch once the session is outside it. In Codex, use `/cd` to return to the main checkout for cleanup. In Antigravity, exit the worktree session and run the cleanup command `land` prints. A PR land keeps both for follow-ups. After the PR merges, run this from the main checkout using the path and branch from `git worktree list`.
+A local land removes the worktree and feature branch. Claude Code leaves the worktree first. Codex and Antigravity sessions can't leave it, so `land` reports the new commit and then removes both as its last command. Afterwards, use `/cd <main-checkout>` to keep working in Codex, or start a new Antigravity session in the main checkout. If git refuses the removal, for example because the worktree has untracked files, `land` leaves both in place and gives you the cleanup command. A PR land keeps both for follow-ups. After the PR merges, run this from the main checkout using the path and branch from `git worktree list`.
 
 ```bash
 git worktree remove <path> && git branch -D <branch>
