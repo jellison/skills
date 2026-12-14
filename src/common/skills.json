@@ -13,8 +13,8 @@
     "codex_allow_implicit": true
   },
   "review": {
-    "description": "Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR number, or the current work through every lens in its lenses folder and each language lens that matches the changed files, in parallel subagents, and returns merged findings tagged with lens and severity",
-    "argument_hint": "[<range> | <branch> | <PR number>] [--min critical|nice-to-have|nit]"
+    "description": "Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR/MR, or the current work through every lens in its lenses folder and each language lens that matches the changed files, in parallel subagents, and returns merged findings tagged with lens and severity",
+    "argument_hint": "[<range> | <branch> | <PR/MR>] [--min critical|nice-to-have|nit]"
   },
   "afk": {
     "description": "Use when the owner says they are stepping away and wants the session's current task carried forward without them. Keeps making progress unattended, makes informed decisions instead of asking, works around risky steps and gates, and reports its decisions in its final response",

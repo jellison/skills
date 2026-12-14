@@ -147,8 +147,8 @@
           </a>
           <template>
             <code>/jellison:review main...HEAD --min critical</code>
-            <p>Review a branch, a range, a pull request, or uncommitted work. Claude runs a separate reviewer for each of eight topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
-            <p>Claude merges duplicates and keeps the highest severity. This example shows only critical findings. Omit the flag to include nice-to-haves and nits.</p>
+            <p>Review a branch, a range, a pull or merge request, or uncommitted work. Claude runs a separate reviewer for each of eight topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
+            <p>Intent comes from <code>intent.md</code> first, then a PR or MR description found with your available tools (asking you if it cannot find one), then commit messages. Claude treats PR or MR descriptions as author claims checked against the code, merges duplicates, and keeps the highest severity. Omit <code>--min</code> to include nice-to-haves and nits.</p>
           </template>
         </li>
         <li data-group="workflow">
@@ -292,7 +292,7 @@
     <p>Run these commands in order in a Claude Code session.</p>
     <code>/plugin marketplace add jellison/skills</code>
     <code>/plugin install jellison@jellison-plugins</code>
-    <p>Use Claude Code 2.1.218 or later on macOS or Linux with Bash, Git 2.31 or later, and jq. On macOS, put Bash 5 before <code>/bin/bash</code> in <code>PATH</code>. For pull requests, sign in to the GitHub CLI.</p>
+    <p>Use Claude Code 2.1.218 or later on macOS or Linux with Bash, Git 2.31 or later, and jq. On macOS, put Bash 5 before <code>/bin/bash</code> in <code>PATH</code>. Sign in to the GitHub CLI to land through a GitHub pull request.</p>
   </template>
   <template id="command">
     <div class="command">

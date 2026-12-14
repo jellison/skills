@@ -46,21 +46,15 @@ def render_frontmatter(name: str, meta: dict, target: str) -> str:
         lines.append(f"argument-hint: {yaml_scalar(meta['argument_hint'])}")
     if meta.get("disable_model_invocation"):
         lines.append("disable-model-invocation: true")
-    if target == "claude":
-        if name == "build":
-            lines.extend([
-                "hooks:",
-                "  Stop:",
-                "    - hooks:",
-                "        - type: command",
-                "          command: '\"${CLAUDE_PLUGIN_ROOT}\"/hooks/stop-gate.sh'",
-                "          timeout: 60",
-            ])
-        elif name == "review":
-            lines.extend([
-                "context: fork",
-                "agent: general-purpose",
-            ])
+    if target == "claude" and name == "build":
+        lines.extend([
+            "hooks:",
+            "  Stop:",
+            "    - hooks:",
+            "        - type: command",
+            "          command: '\"${CLAUDE_PLUGIN_ROOT}\"/hooks/stop-gate.sh'",
+            "          timeout: 60",
+        ])
     lines.append("---")
     return "\n".join(lines) + "\n\n"
 

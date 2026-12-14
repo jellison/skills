@@ -34,7 +34,7 @@ Start a fresh `agy` session after installing so `SessionStart` loads the workflo
 
 - Claude Code 2.1.218 or later, Codex CLI (tested with 0.174.0), or Antigravity CLI (tested with 1.5.25).
 - macOS or Linux with bash, git 2.31 or later, and jq.
-- A signed-in `gh` for reviewing pull requests and landing through a pull request.
+- A signed-in `gh` for landing through a GitHub pull request.
 
 ## Skills
 
@@ -45,10 +45,16 @@ Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` 
 | `intent [change]` | You, or the agent once you agree | Interviews you and records the acceptance criteria in an approved intent. |
 | `build` | You or the agent | Plans the design in `plan.md`, paper-reviews it, implements in slices, verifies each criterion, and reviews the result in rounds. |
 | `land <branch>` or `land pr [base]` | You, or the agent when you ask it to land | Lands the current branch locally or opens a pull request. |
-| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull request number, or uncommitted work. Independent read-only reviewers cover each lens, and a language lens, such as the Go Expert, joins when the change has files in its language. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
+| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull or merge request, or uncommitted work. Independent read-only reviewers cover each lens, and a language lens, such as the Go Expert, joins when the change has files in its language. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
 | `afk [task]` | You | Keeps working while you are away and reports decisions when it finishes. Leaves landing to you. |
 | `handoff [next focus]` | You | Writes a handoff to a unique file in `/tmp` for another session. |
 | `voice [<voice> \| off]` | You | Sets, lists, or turns off a persona for chat replies, in Claude Code and Codex only. |
+
+To judge severity, `review` resolves the change's intent in order:
+
+1. `docs/sdlc/<slug>/intent.md` when reviewing a `feat/<slug>` branch, range, or worktree. If it exists, `review` uses it and stops.
+2. The PR or MR description, whenever you pass a PR/MR reference or review a non-default branch that exists on a remote. It uses whatever hosting CLI, MCP tool, or context is available; if it cannot find the PR or MR, it asks you whether there is one and what the intent is (except during non-interactive runs). Reviewers treat a PR or MR description as the author's claims and check them against the code rather than taking them as the stakes.
+3. Commit messages in the range (skipped for uncommitted work). If none explains the change, reviewers run with no intent.
 
 The Go Expert holds changed Go to the Go project's own style guides and its standard library, which [`src/common/language-lenses/go.md`](src/common/language-lenses/go.md) names, and to any Go rules the repository sets for itself. It reads those sources online when it can and uses its own knowledge when it cannot. The review's closing line then names each source it went without.
 
