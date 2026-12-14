@@ -55,7 +55,7 @@ The interview is done when the frontier is empty: every branch visited, nothing 
 - [ ] <what done looks like, in terms the owner would recognize>
 ```
 
-The intent's Constraints must say who uses the result and how exposed it is, such as research tooling only its author runs, or a service on the public internet. The `jellison:review` skill sets the severity of its findings by those stakes, so ask the owner when the interview has not settled them.
+The intent's Constraints must say who uses the result and how exposed it is, such as research tooling only its author runs, or a service on the public internet. The `jellison:review` skill sets the severity of its findings by those stakes. Treat the stakes as a fact to find, not a decision to put to the owner: the repository usually shows them (its README, how it is published or deployed, whether it listens on a network or handles other people's data), and so does what the owner has already said. Write what you found into Constraints. The owner sees it when they approve the intent, so it is not a silent assumption and needs no question of its own. Ask only when the evidence is missing or points both ways, or when this change alters the exposure, such as putting a local tool behind a network port. Don't settle a real doubt by guessing low: an understated stake hides findings in review.
 
 Acceptance criteria are checkboxes, one observable outcome each, with no test names. Mark one the owner must check in person with `(owner checks)`.
 
