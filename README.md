@@ -2,7 +2,7 @@
 
 The `jellison` plugin takes a change from an agreed intent to a reviewed commit. Use `intent`, `build`, and `land` together, or run `land` on an existing branch. The other skills work independently.
 
-Open [`docs/index.html`](docs/index.html) locally in a browser for a visual guide to the Claude Code skills and how they work. Use the style menu in the header to switch designs.
+Open [`docs/site/index.html`](docs/site/index.html) locally in a browser for a visual guide to the Claude Code skills and how they work. Use the style menu in the header to switch designs.
 
 ## Install
 
