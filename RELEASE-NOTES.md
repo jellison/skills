@@ -1,5 +1,11 @@
 # Release notes
 
+## v0.4.1 (2026-12-14)
+
+- fix(intent): infer stakes from the repository and interview
+- ci(pages): publish the guide from docs/site
+- docs(guide): explain the Claude Code skills and workflow
+
 ## v0.4.0 (2026-12-12)
 
 - feat(land): remove the worktree automatically in Codex and Antigravity
