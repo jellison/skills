@@ -1,0 +1,216 @@
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("assets/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+html[data-style="terminal"] {
+  --paper: #080f10;
+  --ink: #eef7ee;
+  --body: #b1c1bc;
+  --light: #0e1819;
+  --rule: #2a403c;
+  --orange: #76ffb8;
+  --mono: "JetBrains Mono", monospace;
+  --mint: var(--orange);
+  color-scheme: dark;
+
+  a:hover, .source, dt a:hover, .card:hover .icon { color: var(--mint); }
+  :focus-visible { outline-color: var(--mint); }
+
+  .brand img { display: none; }
+  .brand::before { content: ">_"; font-size: 1.2em; color: var(--mint); }
+  .brand { font: 700 1.3rem var(--mono); }
+  .style-picker { border-radius: 3px; }
+  .style-picker .icon { color: var(--mint); }
+
+  h1, h2, .actions, .section-heading button, .source, dt {
+    font-family: var(--mono);
+    word-spacing: normal;
+    font-weight: 600;
+  }
+  .eyebrow { color: var(--mint); letter-spacing: .12em; }
+  .eyebrow::before {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 12px #6dffb5a6;
+  }
+  h1 {
+    font-size: min(6.85vw, 5.55rem);
+    letter-spacing: -.065em;
+    line-height: 1.04;
+    margin-block: .21em .27em;
+  }
+  h1 span {
+    display: inline-block;
+    overflow: hidden;
+    width: .42em;
+    height: .82em;
+    margin-left: .09em;
+    vertical-align: -.09em;
+    background: var(--mint);
+    color: transparent;
+    box-shadow: 0 0 1.25rem #64ffc11a;
+  }
+  .hero p { font-size: clamp(1.04rem, 1.42vw, 1.22rem); }
+  .actions { font-size: .93rem; }
+  .install, .filters, .filters button, .card, .track, pre, dialog, .command { border-radius: 4px; }
+  .install, .filters button[aria-pressed="true"] { background: var(--mint); color: var(--paper); }
+  .install:hover { background: #a2ffcb; color: var(--paper); }
+
+  .hero-art {
+    --bar: 2.35rem;
+    height: auto;
+    aspect-ratio: 1.48;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid #36534c;
+    border-radius: .65rem;
+    background: #101d1e url("assets/midnight.svg") center bottom / 100% calc(100% - var(--bar)) no-repeat;
+  }
+  .hero-art::before {
+    content: "~/jellison/skills";
+    display: grid;
+    place-items: center;
+    height: var(--bar);
+    font: 500 .78rem var(--mono);
+    color: var(--body);
+    background:
+      radial-gradient(circle at 1.35rem 50%, #ff8174 4px, transparent 4.5px),
+      radial-gradient(circle at 2.37rem 50%, #ffcb6b 4px, transparent 4.5px),
+      radial-gradient(circle at 3.39rem 50%, #68e6a4 4px, transparent 4.5px);
+  }
+  .hero-art::after {
+    content: "";
+    position: absolute;
+    inset: var(--bar) 0 0;
+    background: repeating-linear-gradient(transparent 0 3px, #0002 3px 4px);
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+    letter-spacing: -.065em;
+    line-height: 1.15;
+  }
+  section h2::before { content: "# "; color: var(--mint); }
+  .filters button:hover { background: var(--rule); }
+  .card {
+    padding: 1.35rem;
+    background: var(--light);
+    border-top: 2px solid #386353;
+  }
+  .drawing {
+    --ink: #061711;
+    --light: #0b3b2e;
+    --orange: #1a7851;
+    stroke: var(--mint);
+    width: 2.55rem;
+    height: 2.55rem;
+  }
+  .card .icon { color: #83a59c; }
+  .card h3 { font-size: 1.38rem; margin-top: 1rem; color: var(--mint); }
+  .card:hover { border-color: var(--mint); background: #142722; }
+
+  .flow {
+    display: block;
+    font-variant-ligatures: none;
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    background: var(--light);
+  }
+  .flow li {
+    position: relative;
+    padding: 1.7rem 2rem 1.7rem 3.5rem;
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 0 1.25rem;
+  }
+  .flow li::before {
+    content: "";
+    position: absolute;
+    left: 1.7rem;
+    top: 2.35rem;
+    height: 100%;
+    width: 1px;
+    background: #38805e;
+  }
+  .flow li:last-child::before { display: none; }
+  .flow li::after {
+    content: "";
+    position: absolute;
+    left: calc(1.7rem - 5px);
+    top: 2.05rem;
+    width: 9px;
+    height: 9px;
+    background: var(--mint);
+    border: 1px solid var(--mint);
+    outline: 6px solid var(--light);
+    border-radius: 50%;
+  }
+  .flow li:last-child::after { background: var(--light); }
+  .flow li + li { margin: 0; border-top: 1px solid var(--rule); }
+  .flow p { grid-column: 2; }
+  .track {
+    justify-content: start;
+    min-height: auto;
+    height: fit-content;
+    gap: .6rem;
+    color: var(--mint);
+    background: transparent;
+    margin-bottom: 0;
+  }
+  .track h3 { font-size: 1.15rem; }
+  .track svg { width: 2.6rem; height: 1.35rem; }
+  .flow li + li .track::before, .flow li + li .track::after { display: none; }
+
+  code, .source:hover { color: var(--mint); }
+  pre, .command { background: #07100f; border-color: var(--rule); }
+  dialog { background: var(--light); border-color: #41675c; }
+  .command code { color: var(--ink); }
+  dialog form button:hover, .command button { color: var(--mint); }
+  .command button:hover { color: var(--ink); }
+  .source:hover { text-decoration: underline; }
+}
+
+@media (max-width: 51rem) {
+  html[data-style="terminal"] {
+    h1 { font-size: clamp(2.5rem, 13vw, 5rem); }
+    .flow li { display: block; padding: 1.5rem 1rem 1.5rem 2.5rem; }
+    .flow li::before { left: 1.2rem; top: 2.05rem; }
+    .flow li::after { left: calc(1.2rem - 5px); top: 1.75rem; }
+    .track { margin-bottom: .8rem; }
+  }
+}
+
+@media (max-width: 42rem) {
+  html[data-style="terminal"] {
+    .brand { font-size: 1.03rem; }
+    .hero-art { --bar: 2rem; }
+    .hero-art::before { font-size: .7rem; }
+    .actions, .filters button { font-size: .8rem; }
+    .actions { gap: .9rem; }
+    .actions .install { padding-inline: .75rem; }
+  }
+}
+
+@media (max-width: 32rem) {
+  html[data-style="terminal"] {
+    .card { padding-left: 5rem; }
+    .card h3 { margin-top: 0; }
+  }
+}
+
+@media (max-width: 23rem) {
+  html[data-style="terminal"] .brand { font-size: .83rem; }
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-style="terminal"] h1 span { animation: cursor-blink 1.3s step-end 3; }
+}

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 930 640" stroke-linejoin="round" stroke-linecap="round" stroke="#effaff" fill="none" stroke-width="2">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="8" height="8">
+      <path d="M0 8 8 0M-2 2 2-2M6 10 10 6" stroke="#93e4ff" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="scan" patternUnits="userSpaceOnUse" width="5" height="6">
+      <path d="M0 3h5" stroke="#3e729a" stroke-width=".9"/>
+    </pattern>
+    <path id="pin" d="M0 0h5v6H0zm0 37h5v6H0z"/>
+    <g id="chip">
+      <use xlink:href="#pin"/><use xlink:href="#pin" x="10"/>
+      <use xlink:href="#pin" x="20"/><use xlink:href="#pin" x="30"/>
+      <use xlink:href="#pin" x="40"/><use xlink:href="#pin" x="50"/>
+      <path d="M-4 6h63v31H-4z" fill="#123b62"/>
+      <path d="M-4 16a6 6 0 0 1 0 11M18 18h26m-26 6h17M0 33h54"/>
+    </g>
+    <g id="screw">
+      <circle r="5.5"/><path d="m-3 3 6-6"/>
+    </g>
+    <g id="cross" stroke-width="1.5" stroke="#9ae7ff">
+      <path d="M-12 0h24M0-12v24"/>
+      <circle r="6"/>
+    </g>
+    <path id="vent" d="M0 0v49q0 2 2 2t2-2V0q0-2-2-2T0 0Z"/>
+    <g id="vents">
+      <use xlink:href="#vent"/><use xlink:href="#vent" x="10"/>
+      <use xlink:href="#vent" x="20"/><use xlink:href="#vent" x="30"/>
+    </g>
+    <path id="rib" d="M0 0Q47 8 66 50Q83 98 44 118"/>
+    <g id="datum" fill="#56edff" stroke="none">
+      <circle r="4.3"/>
+    </g>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto-start-reverse">
+      <path d="M0 1 10 4 0 7Z" fill="#9ae7ff" stroke="none"/>
+    </marker>
+  </defs>
+  <g stroke="#9ae7ff" stroke-width="1.5">
+    <path d="M30 293 682 25M128 255 746 465M288 591 917 333M40 507 586 283M334 360 914 122M155 426 898 121" stroke-dasharray="13 6 2 6"/>
+    <use xlink:href="#cross" x="170" y="318"/>
+    <use xlink:href="#cross" x="461" y="483"/>
+    <use xlink:href="#cross" x="682" y="25"/>
+    <use xlink:href="#cross" x="583" y="439"/>
+    <use xlink:href="#cross" x="914" y="122"/>
+  </g>
+
+  <!-- Controller board and rear casing -->
+  <g transform="matrix(1 .34 0 1 591 62)">
+    <path d="M5 2 49-31Q53-35 61-35H278Q299-35 299-14V164Q299 182 291 188L247 220" fill="#123b62" stroke-width="3.5"/>
+    <path d="M250 7 291-31Q299-28 299-13V166Q299 182 290 189L246 220Z" fill="url(#hatch)" stroke-width="1.4"/>
+    <path d="m225 0 42-35M59-4l32-24h123l-32 24ZM275 4v166M282-3v73"/>
+    <g transform="matrix(1 0 -.63 .47 101 -29)" stroke-width="2.2">
+      <use xlink:href="#vents"/><use xlink:href="#vents" x="40"/><use xlink:href="#vents" x="80"/>
+    </g>
+    <rect width="252" height="221" rx="14" fill="#123b62" stroke-width="3.5"/>
+    <rect x="8" y="8" width="236" height="205" rx="10"/>
+    <rect x="20" y="21" width="212" height="178" rx="4" fill="#0a2c50" stroke="#66efff" stroke-width="3"/>
+    <g stroke="#72e6fe" stroke-width="1.7">
+      <path d="M27 41h31l11 11h26M27 34h37l12 12h19M84 28h38l12 12h14M130 28h91v52l-20 20M180 76v12l-15 16h-37l-26-26H80M169 76v11l-11 11h-27l-26-26H77M157 76v11l-5 5h-18l-26-26H72M126 124l-23-23H81M122 130l-23-23H70M121 136l-21-21H87M128 144l9 9h13M133 128l13 13h56l20 20v27M160 113h42l22 22M170 105h38l16 16M128 160l-21 21H84M128 168l-20 20H84M129 176l-16 16H78"/>
+      <circle cx="96" cy="52" r="2.7"/><circle cx="136" cy="118" r="7"/>
+      <circle cx="128" cy="144" r="3.5"/><circle cx="113" cy="31" r="3"/>
+      <path d="M110 43h22v14h-22zM114 43v14M128 43v14M63 133h28v10H63zM71 133v10M84 133v10"/>
+    </g>
+    <use xlink:href="#chip" x="146" y="34"/>
+    <use xlink:href="#chip" x="151" y="149"/>
+    <use xlink:href="#chip" x="39" y="150"/>
+    <use xlink:href="#chip" x="186" y="116" transform="translate(41 20) scale(.66 .78)"/>
+    <g fill="#0c3254">
+      <use xlink:href="#screw" x="15" y="15"/><use xlink:href="#screw" x="237" y="15"/>
+      <use xlink:href="#screw" x="15" y="206"/><use xlink:href="#screw" x="237" y="206"/>
+    </g>
+  </g>
+
+  <!-- Electron gun and deflection yoke -->
+  <g transform="matrix(1 -.41 0 1 531 251)">
+    <path d="M0-25h148q17 4 17 33t-17 17H0z" fill="#0c3254" stroke-width="3"/>
+    <g stroke-width="2.4">
+      <path d="M88-25c18 0 30 47 12 51M101-25c18 0 30 47 12 51M133-25c18 0 30 47 12 51"/>
+      <path d="M155-16h26M160-8h26M162 0h25M164 8h22M162 16h22"/>
+      <path d="M76-17h65M78-7h67M80 14h66M90 20h57" stroke="#6bedff"/>
+      <path d="M107-19v10M115-19v10M131-19v10M138-19v10"/>
+    </g>
+    <path d="M0-58h51c31 0 58 88 34 101L11 50Z" fill="#143f67" stroke-width="3"/>
+    <path d="M0-58h51c31 0 58 88 34 101L11 50Z" fill="url(#hatch)"/>
+    <path d="M0-56h62c20 0 43 85 21 96H16Z" opacity=".25" fill="#4fe4ff"/>
+    <path d="M47-56c31 0 54 87 30 100M39-56c31 0 54 87 30 100M30-56c31 0 54 87 30 100M21-56c31 0 54 87 30 100M12-56c31 0 54 87 30 100" stroke="#7eedff" stroke-width="3"/>
+    <path d="M12-45H62l11 14H11Z" fill="#0b3456" stroke-width="3"/>
+  </g>
+  <path d="M337 223C460 226 460 197 511 190C568 184 614 290 565 319C536 336 526 406 457 439Z" fill="#123a60" stroke-width="3.2"/>
+  <path d="M457 439C526 406 536 336 565 319Q590 307 582 257Q572 306 542 312L428 401Z" fill="url(#hatch)" stroke-width="1.4"/>
+  <path d="M450 263C487 273 517 264 549 247M443 266Q519 274 555 248M464 292Q529 291 562 268M463 302Q530 299 568 271M481 344Q526 319 555 306" stroke-width="1.6"/>
+  <use xlink:href="#rib" x="490" y="195"/>
+  <use xlink:href="#rib" x="480" y="198"/>
+  <path d="M464 233C486 189 524 190 522 145C521 119 549 106 579 126L634 171" stroke-width="7"/>
+  <path d="M464 233C486 189 524 190 522 145C521 119 549 106 579 126L634 171" stroke="#0b3151" stroke-width="3.5"/>
+
+  <!-- CRT envelope -->
+  <g transform="matrix(1 .34 0 1 235 208)">
+    <path d="M6 16 64-27Q83-41 111-41H243Q293-41 293 9V119Q293 153 274 166L210 212Z" fill="#11395e" stroke-width="3.4"/>
+    <path d="M205 19 274-33Q293-21 293 14V126Q293 152 277 165L220 207Z" fill="url(#hatch)" stroke-width="1.2"/>
+    <path d="M27 2q19-21 52-21h142q49 0 49 48v101q0 35-19 50M44-10q19-21 52-21h142q43 0 43 48v110q0 36-16 43" stroke-width="2.3"/>
+    <path d="M122-27h47m11 0h8M88-10h59M158-10h31M280 52v30M274 105v16"/>
+    <path d="M6 6h29l10 23h153l19-23h26v32l-8 9v116l9 9v35h-26l-19-11H48L9 208Z" fill="#10385d" stroke-width="3.2"/>
+    <use xlink:href="#screw" x="232" y="17"/><use xlink:href="#screw" x="232" y="194"/>
+    <rect x="6" y="14" width="222" height="183" rx="38" fill="#123d62" stroke-width="3"/>
+    <rect x="10" y="18" width="210" height="174" rx="36" fill="url(#scan)"/>
+    <path d="M151 21q65-1 65 50v70q0 34-37 42M41 27h125M210 68v36" stroke-width="2.2"/>
+    <path d="m167 60 12-15M174 61l16-18M122 150l11-15m12-13 32-40" stroke="#7ff2ff"/>
+  </g>
+
+  <!-- Front bezel and scan lines -->
+  <g transform="matrix(1 .34 0 1 79 272)">
+    <path d="M4 5 41-23q9-7 19-7h221q11 0 11 18v188q0 9-6 14l-41 29" fill="#163d64" stroke-width="3.6"/>
+    <path d="M248 8l40-30q4 3 4 10v188q0 9-6 14l-41 29Z" stroke-width="1.6" fill="url(#hatch)"/>
+    <path d="M17-4 32-14Q40-20 54-20H260Q278-20 278-7V181Q278 195 270 202"/>
+    <rect width="252" height="221" rx="12" fill="#0c3056" stroke-width="3.8"/>
+    <rect x="6" y="6" width="240" height="209" rx="8" stroke-width="1.7"/>
+    <rect x="17" y="16" width="218" height="164" rx="24" fill="url(#hatch)" stroke-width="2.6"/>
+    <rect x="25" y="24" width="202" height="148" rx="23" fill="#062547" stroke-width="3.5"/>
+    <rect x="26" y="25" width="200" height="146" rx="22" fill="url(#scan)" stroke="none"/>
+    <path d="M35 73V60q0-25 24-25h22M217 118v17q0 25-24 25h-22" stroke-width="2.3"/>
+    <path d="m83 68 29 30-29 30m42 0h45" stroke="#60f4ff" stroke-width="11" stroke-linecap="square" stroke-linejoin="miter"/>
+    <path d="M24 194h24v10H24z" fill="#60f4ff" stroke="#60f4ff"/>
+    <rect x="114" y="193" width="116" height="11" rx="3" stroke-width="2.5"/>
+    <path d="M121 198h83M210 194v10M217 194v10M57 193v11m6-11v11m6-11v11m6-11v11m6-11v11m6-11v11"/>
+  </g>
+  <g stroke="#9ae7ff" stroke-width="1.4">
+    <path d="m65 267-45-15M65 488l-45-16M79 512v48m252 33v53M580 276l-81 33M626 243l-77 32" />
+    <path d="M31 392v71M240 599l80 27" marker-end="url(#arrow)"/>
+    <path d="M31 351v-82M173 576l-82-28" marker-end="url(#arrow)"/>
+    <path d="M51 206h29l38 93M207 107h51l57 117M423 33h64l68 161M851 440h-33l-62-102" stroke-width="2" stroke="#68f0ff"/>
+    <circle cx="31" cy="206" r="20"/><circle cx="187" cy="107" r="20"/>
+    <circle cx="403" cy="33" r="20"/><circle cx="871" cy="440" r="20"/>
+    <use xlink:href="#datum" x="118" y="299"/><use xlink:href="#datum" x="315" y="224"/>
+    <use xlink:href="#datum" x="555" y="194"/><use xlink:href="#datum" x="756" y="338"/>
+  </g>
+  <g fill="#9ae7ff" stroke="none" font-family="monospace" font-size="21" text-anchor="middle">
+    <text transform="translate(37 372) rotate(-90)">221</text>
+    <text transform="translate(202 595) rotate(18.78)">252</text>
+    <text x="31" y="213">01</text><text x="187" y="114">02</text>
+    <text x="403" y="40">03</text><text x="871" y="447">04</text>
+  </g>
+  <g stroke="#9ae7ff" stroke-width="1.5">
+    <path d="M536 532h360v55H536zM651 532v55"/>
+    <g fill="#aaf5ff" stroke="none" font-family="monospace" font-size="23" text-anchor="middle">
+      <text x="595" y="567">FIG. 1</text>
+      <text x="775" y="567" letter-spacing="2">CRT ASSEMBLY</text>
+    </g>
+  </g>
+</svg>

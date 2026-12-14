@@ -1,0 +1,195 @@
+html[data-style="blueprint"] {
+  --paper: #0b3057;
+  --ink: #f3fbff;
+  --body: #d0e4f5;
+  --orange: #6cf0ff;
+  --light: #123e68;
+  --rule: #6093b9;
+  --fine: rgb(136 206 255 / 7%);
+  --major: rgb(136 206 255 / 12%);
+  --grid:
+    linear-gradient(var(--major) 1px, transparent 1px) center top / 120px 120px,
+    linear-gradient(90deg, var(--major) 1px, transparent 1px) center top / 120px 120px,
+    linear-gradient(var(--fine) 1px, transparent 1px) center top / 24px 24px,
+    linear-gradient(90deg, var(--fine) 1px, transparent 1px) center top / 24px 24px;
+  --hatch: repeating-linear-gradient(-53deg, currentColor 0 1px, transparent 1px 5px);
+  --register: linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat,
+    linear-gradient(currentColor,currentColor) center / 1px 100% no-repeat;
+  color-scheme: dark;
+
+  body { background: var(--grid), var(--paper); }
+  :focus-visible { outline-color: var(--orange); }
+  a:hover, code, h1 span, .eyebrow, .source, .command button, dialog form button:hover { color: var(--orange); }
+  .style-picker, .install, .filters, .filters button, .card, .track, pre, .command, dialog { border-radius: 0; }
+  nav { font: 500 .875rem/1.45 var(--mono); min-height: 4.65rem; }
+  .style-picker { color: var(--orange); background: var(--paper); font-size: .8rem; }
+  .brand { font-size: 1.28rem; font-weight: 500; }
+  .brand img { width: 1.75rem; height: auto; filter: brightness(0) saturate(100%) invert(89%) sepia(100%) saturate(1617%) hue-rotate(152deg); }
+
+  .hero-art { background-image: url("assets/blueprint.svg"); aspect-ratio: 930 / 640; }
+  .eyebrow::before { height: .88em; background: var(--hatch); }
+  h1, h2 {
+    font-family: "DM Sans", system-ui, sans-serif;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: -.048em;
+    word-spacing: 0;
+  }
+  h1 { font-size: min(5.72vw, 4.8rem); line-height: .99; margin-block: .28em; }
+  .hero p { font-size: clamp(1rem, 1.4vw, 1.17rem); max-width: min(26.3em, 95%); text-wrap: balance; }
+  .actions { gap: 1rem; }
+  .actions a { font: 500 .9rem/1.3 var(--mono); padding-inline: 1.25rem; }
+  .install { color: var(--paper); }
+  .install:hover, .filters button[aria-pressed="true"], .command button:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .jump { border: 1px solid var(--rule); }
+  .jump:hover { border-color: currentColor; }
+  main { counter-reset: sheet; }
+  section {
+    position: relative;
+    counter-increment: sheet;
+    padding-block: 3rem 3.75rem;
+  }
+  section::before, section::after {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    top: -10px;
+    background: var(--register);
+    color: var(--orange);
+  }
+  section::before { left: -9px; }
+  section::after { right: -9px; }
+  h2 { font-size: clamp(1.7rem, 3.3vw, 2.8rem); }
+  section h2::before {
+    content: counter(sheet, decimal-leading-zero);
+    display: inline-block;
+    font: 500 .52em/1.33 var(--mono);
+    letter-spacing: 0;
+    color: var(--orange);
+    border: 1px solid;
+    padding: .11em .21em;
+    margin-right: .65em;
+    vertical-align: .2em;
+  }
+  .section-heading h2 { padding-top: 0; }
+  .filters { gap: 0; padding: 0; background: var(--paper); }
+  .filters button { font: 500 .82rem/1.4 var(--mono); padding-block: .62rem; }
+  .filters button + button { border-left: 1px solid var(--rule); }
+  .filters button:hover { color: var(--orange); background: var(--light); }
+  .filters button[aria-pressed="true"] { background: var(--orange); }
+  .card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    align-items: center;
+    gap: 1.15rem .85rem;
+    background: rgb(10 45 81 / 81%);
+  }
+  .drawing { width: 2.45rem; height: 2.45rem; stroke-width: 1.6; }
+  .drawing [fill="var(--ink)"] { fill: var(--light); }
+  .drawing [fill="var(--orange)"] { fill: #1572a1; stroke: var(--orange); }
+  .card h3 { margin: 0; font-size: 1.43rem; }
+  .card p { grid-column: 1 / -1; }
+  .card .icon { top: .95rem; right: .95rem; color: var(--orange); width: .93rem; }
+  .card:hover .icon { color: var(--ink); }
+  .card:hover { border-color: var(--orange); }
+
+  .track {
+    gap: .65rem;
+    padding: .6rem;
+    background: var(--paper);
+    border: 1px dashed var(--rule);
+    overflow: visible;
+  }
+  .track h3 {
+    position: relative;
+    padding: 1rem;
+    flex: 1;
+    text-align: center;
+    font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+    color: var(--ink);
+    background: var(--light);
+    border: 1px solid var(--orange);
+  }
+  .track h3::before, .track h3::after {
+    content: "";
+    position: absolute;
+    background: var(--paper);
+    border: 1px solid var(--orange);
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    top: 50%;
+  }
+  .track h3::before { left: 0; transform: translate(-50%, -50%); }
+  .track h3::after { right: 0; transform: translate(50%, -50%); }
+  .flow li:nth-child(2) .track h3 { background: #09537b; }
+  .note { border-left: none; padding: 0; }
+  .note::before { display: inline-block; margin-right: .7rem; content: ""; width: 2rem; height: .75rem; color: var(--orange); background: var(--hatch); }
+  .intro { font-size: 1.13rem; max-width: 37em; }
+  pre, .command { background: #052343; border: 1px solid var(--rule); }
+  dl { border: 1px solid var(--rule); background: var(--paper); padding: 1.45rem; }
+  dt { font: 500 1.1rem/1.3 var(--mono); }
+  dt .icon, footer a { color: var(--orange); }
+  footer a:hover, .source:hover { color: var(--ink); text-decoration: underline; }
+  dialog { background: var(--grid), #0a2d52; border-color: var(--orange); }
+  dialog::backdrop { background: rgb(2 14 33 / 78%); }
+  dialog h2 { font: 500 clamp(1.6rem, 5vw, 2.4rem)/1.08 var(--mono); text-transform: none; }
+
+  @media (min-width: 66.01rem) {
+    .cards { grid-template-columns: repeat(12, 1fr); }
+    .cards li { grid-column: span 3; }
+    .cards li[data-group="utilities"] { grid-column: span 4; }
+  }
+  @media (min-width: 51.01rem) {
+    .hero { grid-template-columns: 47% 53%; }
+  }
+  @media (min-width: 55.01rem) and (max-width: 73rem) {
+    nav, .sections { gap: 1.1rem; }
+    .brand { font-size: 1.12rem; }
+  }
+  @media (max-width: 66rem) {
+    nav { font-size: .83rem; }
+    .sections { gap: 1rem; }
+    .actions { gap: .75rem; }
+    .actions a { padding-inline: .9rem; font-size: .82rem; }
+  }
+  @media (max-width: 51rem) {
+    h1 { font-size: min(13vw, 4.6rem); }
+    .hero-art { max-width: 34rem; }
+    .flow li::after { border: 2px solid var(--orange); background: var(--paper); width: .62rem; height: .62rem; }
+    .flow li:not(:last-child)::before { left: .39rem; }
+    .track { max-width: 24rem; }
+    .track h3 { padding: .65rem; }
+  }
+  @media (max-width: 42rem) {
+    .brand { gap: .42rem; font-size: 1.08rem; }
+    .brand img { width: 1.45rem; }
+    section { padding-block: 2rem 2.75rem; }
+    .actions a { font-size: .78rem; padding-inline: .7rem; min-height: 2.8rem; }
+    .filters button { padding-inline: .62rem; }
+    .card { gap: .9rem .6rem; }
+    .card h3 { font-size: 1.25rem; }
+    dl { padding: 1.1rem; }
+  }
+  @media (max-width: 32rem) {
+    .card { padding: 1.25rem; }
+    .drawing { position: static; }
+  }
+  @media (max-width: 34rem) {
+    nav { column-gap: .55rem; }
+    .brand { font-size: .95rem; }
+  }
+  @media (max-width: 23rem) {
+    .filters button { font-size: .74rem; padding-inline: .42rem; }
+    .style-picker span { padding-inline: 2rem .9rem; }
+    .style-picker::after { display: none; }
+    .brand { font-size: .9rem; }
+    .actions { gap: .5rem; }
+    .actions a { font-size: .71rem; padding-inline: .55rem; }
+  }
+}

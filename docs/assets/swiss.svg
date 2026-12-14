@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 520" fill="none" stroke="#123bff" stroke-width="16">
+  <clipPath id="cuts">
+    <path d="M0 0H660L548 164H660V520H0L112 356H0Z"/>
+  </clipPath>
+  <g clip-path="url(#cuts)">
+    <path d="M660 8H170a162 162 0 0 0 0 324H490a18 18 0 0 1 0 36H0"/>
+    <path d="M660 32H170a138 138 0 0 0 0 276H490a42 42 0 0 1 0 84H0"/>
+    <path d="M660 56H170a114 114 0 0 0 0 228H490a66 66 0 0 1 0 132H0"/>
+    <path d="M660 80H170a90 90 0 0 0 0 180H490a90 90 0 0 1 0 180H0"/>
+    <path d="M660 104H170a66 66 0 0 0 0 132H490a114 114 0 0 1 0 228H0"/>
+    <path d="M660 128H170a42 42 0 0 0 0 84H490a138 138 0 0 1 0 276H0"/>
+    <path d="M660 152H170a18 18 0 0 0 0 36H490a162 162 0 0 1 0 324H0"/>
+  </g>
+</svg>

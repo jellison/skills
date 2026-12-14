@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en" data-style="vintage">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills for Claude Code · jellison/skills</title>
+  <meta name="description" content="Explore seven Claude Code skills. See how the jellison plugin takes a feature from an interview to a reviewed commit, and which checks its hooks enforce.">
+  <link rel="icon" href="assets/mark.svg">
+  <script>
+    function requestedStyle() {
+      const style = new URLSearchParams(location.search).get("style");
+      return ["terminal", "swiss", "blueprint", "mission"].includes(style) ? style : "vintage";
+    }
+    document.documentElement.dataset.style = requestedStyle();
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="terminal.css">
+  <link rel="stylesheet" href="swiss.css">
+  <link rel="stylesheet" href="blueprint.css">
+  <link rel="stylesheet" href="mission.css">
+  <script src="guide.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="out" viewBox="0 0 16 16">
+      <path d="M3 13 13 3M3.5 3H13v9.5"/>
+    </symbol>
+    <symbol id="copy" viewBox="0 0 16 16">
+      <rect x="5.5" y="5.5" width="8.5" height="9" rx="1"/>
+      <path d="M10 4V1.5H2v9h2"/>
+    </symbol>
+  </svg>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="40" height="32">jellison/skills</a>
+      <div class="sections">
+        <a href="#skills">Skills</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#hooks">How it works</a>
+      </div>
+      <a class="github" aria-label="GitHub" href="https://github.com/jellison/skills">
+        <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.49-2.7-.95-2.7-.95-.36-.92-.89-1.16-.89-1.16-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.71 1.23 1.87.87 2.33.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.08-1.88 3.76-3.66 3.96.29.25.54.74.54 1.5v2.17c0 .21.15.45.55.38A8 8 0 0 0 8 0Z"/>
+        </svg>
+        <span>GitHub</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+      </a>
+      <label class="style-picker" hidden>
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 2 1.5 6.5 10 11l8.5-4.5zM2 10l8 4.5 8-4.5M2 14l8 4.5 8-4.5"/>
+        </svg>
+        <span>Style</span>
+        <select id="style-picker" aria-label="Page style" autocomplete="off">
+          <option value="vintage">Vintage Computing</option>
+          <option value="terminal">Midnight Terminal</option>
+          <option value="swiss">Swiss Modernism</option>
+          <option value="blueprint">Engineering Blueprint</option>
+          <option value="mission">Mission Control</option>
+        </select>
+      </label>
+    </nav>
+  </header>
+  <main>
+    <div class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow">Claude Code plugin</div>
+        <h1>Skills for<br>Claude Code<span>.</span></h1>
+        <p>Seven skills for planning, building, and reviewing changes. You approve the scope and decide when to land.</p>
+        <div class="actions">
+          <a class="install" href="https://github.com/jellison/skills#install" data-dialog="install">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m2 5 5 5-5 5M10 15h8"/></svg>
+            Install plugin
+          </a>
+          <a class="jump" href="#workflow">See workflow
+            <svg class="icon" aria-hidden="true" viewBox="0 0 16 16"><path d="M8 1v13m-5-5 5 5 5-5"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true"></div>
+    </div>
+
+    <section class="wrap" id="skills" aria-labelledby="skills-title">
+      <div class="section-heading">
+        <h2 id="skills-title">The skills</h2>
+        <div class="filters" role="group" aria-label="Filter skills" hidden>
+          <button type="button" data-filter="all" aria-pressed="true">All <span>7</span></button>
+          <button type="button" data-filter="workflow" aria-pressed="false">Workflow <span>4</span></button>
+          <button type="button" data-filter="utilities" aria-pressed="false">Utilities <span>3</span></button>
+        </div>
+      </div>
+      <ul class="cards">
+        <li data-group="workflow">
+          <a class="card" data-dialog="intent" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/intent/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <path fill="var(--ink)" d="M6 8h25v35H6z"/>
+              <path fill="var(--light)" d="M9 5h25v35H9z"/>
+              <path d="M14 12h14m-14 5h10m-10 5h7m-7 12h5"/>
+              <g transform="rotate(36 32 22)">
+                <path fill="var(--orange)" d="M28 6h8v27l-4 7-4-7z"/>
+                <path fill="var(--light)" d="M28 11h8v4h-8zm0 22h8l-4 7z"/>
+                <path d="M32 15v18m-1 4h2"/>
+              </g>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>intent</h3>
+            <p>Turn an idea into acceptance criteria you can approve.</p>
+          </a>
+          <template>
+            <code>/jellison:intent Export orders as CSV</code>
+            <p>Claude interviews you in rounds, with a recommended answer for each question. It creates and enters a worktree on <code>feat/&lt;slug&gt;</code>.</p>
+            <p>You review the draft in <code>docs/sdlc/&lt;slug&gt;/intent.md</code>. Once you approve it, Claude commits the file.</p>
+          </template>
+        </li>
+        <li data-group="workflow">
+          <a class="card" data-dialog="build" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/build/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <g transform="rotate(40 23 23)">
+                <path fill="var(--orange)" d="M19 12h8v31h-8z"/>
+                <path d="M22 23v15m-3 2h8"/>
+                <path fill="var(--light)" d="M6 6h6v2h3l2-2h10q9 0 14 10l-9-3-5 4H17l-2-2h-3v2H6z"/>
+                <path d="M12 8v7m5-6h10m-9 5h9m7-3 5 4"/>
+              </g>
+              <path d="M5 18h5M6 12l5 3M7 24l4-3"/>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>build</h3>
+            <p>Plan the work, implement it in small steps, and verify each criterion.</p>
+          </a>
+          <template>
+            <code>/jellison:build</code>
+            <p>Start in the feature worktree. Claude usually writes <code>plan.md</code> and sends it to fresh reviewers before coding. A small, localized edit can skip that step.</p>
+            <p>Subagents implement and test each part. Claude records evidence in <code>intent.md</code> and tracks review rounds in <code>review.md</code>. Run the same command to resume a paused build.</p>
+          </template>
+        </li>
+        <li data-group="workflow">
+          <a class="card" data-dialog="review" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/review/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <path d="m27 30 6 6 4-4-6-6"/>
+              <path fill="var(--orange)" d="m29 34 6-6 10 10-6 6z"/>
+              <path d="m34 34 7 7"/>
+              <circle fill="var(--orange)" cx="19" cy="19" r="15"/>
+              <circle fill="var(--light)" cx="19" cy="19" r="11.5"/>
+              <path d="m15 16-3 3 3 3m8-6 3 3-3 3m-3-8-2 10"/>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>review</h3>
+            <p>Get one list of findings from independent, read‑only reviewers.</p>
+          </a>
+          <template>
+            <code>/jellison:review main...HEAD --min critical</code>
+            <p>Review a branch, a range, a pull request, or uncommitted work. Claude runs a separate reviewer for each of eight topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
+            <p>Claude merges duplicates and keeps the highest severity. This example shows only critical findings. Omit the flag to include nice-to-haves and nits.</p>
+          </template>
+        </li>
+        <li data-group="workflow">
+          <a class="card" data-dialog="land" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/land/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <path fill="var(--orange)" d="M12 8q7-5 15-1t15 1v19q-7 3-15-1t-15 1z"/>
+              <path d="m21 15 5 6 9-9M12 6v34m-3-1V6"/>
+              <circle fill="var(--light)" cx="10.5" cy="5.5" r="2.5"/>
+              <path d="m3 42 7-3 9 1 4 2h11m-17-5 4-1 7 2"/>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>land</h3>
+            <p>Squash the branch into one commit and land it locally or open a pull request.</p>
+          </a>
+          <template>
+            <code>/jellison:land main</code>
+            <p>Run this only when you want to land the current branch. Claude rebases it onto <code>main</code>, runs the repository checks, and squashes the result. A local land fast-forwards <code>main</code> and removes the feature worktree and branch.</p>
+            <p>Use <code>/jellison:land pr main</code> to push and open a pull request instead. You can also land a branch you built outside this workflow.</p>
+          </template>
+        </li>
+        <li data-group="utilities">
+          <a class="card" data-dialog="afk" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/afk/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <path d="M14 13c-5-4 5-5 0-9m8 9c-5-4 5-5 0-9m8 9c-5-4 5-5 0-9"/>
+              <path fill="var(--light)" d="M32 20h7a7 7 0 0 1 0 14h-8v-4h8a3 3 0 0 0 0-6h-7z"/>
+              <path fill="var(--orange)" d="M7 17h28v11q0 11-11 11h-6Q7 39 7 28z"/>
+              <path d="M8 21h26M12 26q0 6 4 7M3 39h37l-4 4H8z"/>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>afk</h3>
+            <p>Keep work moving while you’re away and get a record of the decisions.</p>
+          </a>
+          <template>
+            <code>/jellison:afk Add tests for CSV escaping</code>
+            <p>Claude makes reversible choices and records them in the conversation. It leaves landing, pushing, publishing, and changes to the approved intent to you.</p>
+            <p>When you return, the report covers completed work, decisions, what needs your attention, and anything that failed.</p>
+          </template>
+        </li>
+        <li data-group="utilities">
+          <a class="card" data-dialog="handoff" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/handoff/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <path fill="var(--orange)" d="M5 11h25V4l13 11-13 11v-7H5z"/>
+              <path fill="var(--light)" d="M43 29H18v-7L5 33l13 11v-7h25z"/>
+              <path d="M9 15h8m13 18h9"/>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>handoff</h3>
+            <p>Give another session the context it needs to pick up the work.</p>
+          </a>
+          <template>
+            <code>/jellison:handoff Check CSV column order</code>
+            <p>Claude writes a unique Markdown file in <code>/tmp</code> and returns its path. The file covers the active branch, decisions, verified results, assumptions, and next steps.</p>
+            <p>Copy the file somewhere durable if the next session will start later.</p>
+          </template>
+        </li>
+        <li data-group="utilities">
+          <a class="card" data-dialog="voice" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/voice/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <path fill="var(--orange)" d="M15 8h6v32h-6zM27 14h6v20h-6z"/>
+              <path d="M3 21v6m5-11v16m30-15v14m5-10v6M18 12v24m12-18v12"/>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>voice</h3>
+            <p>Give chat replies a persona while code and written work keep their usual tone.</p>
+          </a>
+          <template>
+            <code>/jellison:voice noir</code>
+            <p>Type the command at the start of your prompt. The voice hook saves your choice across projects and sessions. Code, commits, documents, and instructions to subagents keep their usual style.</p>
+            <p>Run <code>/jellison:voice</code> to list all nine voices or <code>/jellison:voice off</code> to switch back.</p>
+          </template>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap" id="workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">The workflow</h2>
+      <p class="intro">You approve the intent and choose when to land. During the build, Claude calls <code>review</code> and fixes what the reviewers find.</p>
+      <ol class="flow">
+        <li>
+          <div class="track"><h3>intent</h3></div>
+          <p>Claude opens a worktree on <code>feat/&lt;slug&gt;</code>. You agree on what counts as done, then Claude commits <code>intent.md</code>.</p>
+        </li>
+        <li>
+          <div class="track">
+            <h3>build</h3>
+            <svg width="62" height="30" viewBox="0 0 62 30" aria-hidden="true">
+              <path d="M1 11Q1 6 6 6h53m-5-5 5 5-5 5M61 19q0 5-5 5H3m5-5-5 5 5 5"/>
+            </svg>
+            <h3>review</h3>
+          </div>
+          <p>Claude usually gets <code>plan.md</code> reviewed first. As it builds, it records evidence for each criterion and tracks the review in <code>review.md</code>.</p>
+          <p>Round one covers the whole branch. Later rounds check the fixes, first for nice-to-haves and critical issues, then for critical issues alone. A clean round ends the loop.</p>
+        </li>
+        <li>
+          <div class="track"><h3>land</h3></div>
+          <p>When you ask, Claude rebases, runs checks, and squashes the work into one commit. It fast-forwards your local branch or pushes and opens a pull request.</p>
+        </li>
+      </ol>
+      <p class="note">The feature’s notes live in <code>docs/sdlc/&lt;slug&gt;/</code> in its worktree. Claude leaves them out of the final commit.</p>
+    </section>
+
+    <section class="wrap" id="hooks" aria-labelledby="hooks-title">
+      <div>
+        <h2 id="hooks-title">How it works</h2>
+        <p class="intro">When you run a command, Claude reads the skill’s <a href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/build/SKILL.md"><code>SKILL.md</code></a>. During <code>build</code>, those instructions guide Claude through writing code, running tests, and fixing review findings.</p>
+        <p>Claude Code also runs shell scripts called hooks. They can give Claude context or block a build when a check fails.</p>
+        <p>For a CSV export, Claude tests whether “Boston, MA” stays in one field and records the result in <code>intent.md</code>.</p>
+        <pre><code>- [x] Export preserves commas
+  (verified: TestCSV passed)</code></pre>
+        <p>The <code>Stop</code> hook looks for a checked box and a verification note. It doesn’t run the test or judge whether it covers the requirement.</p>
+      </div>
+      <dl>
+        <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/session-start.sh">When a session starts <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
+        <dd>Claude sees the default branch, the workflow, and any features in progress. <code>SessionStart</code> adds this context on startup and when you resume, clear, or compact a session.</dd>
+        <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/build-gate.sh">Before a build <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
+        <dd>Run the build in the feature’s worktree. It needs a committed <code>intent.md</code> with no pending edits and at least one acceptance criterion. <code>UserPromptExpansion</code> checks when you type <code>/jellison:build</code>. <code>PreToolUse</code> checks when Claude calls it.</dd>
+        <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/stop-gate.sh">Before Claude stops <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
+        <dd>An active build needs evidence for each criterion, a clean worktree, changes outside <code>docs/sdlc</code>, and a passing review that covers the current code. <code>Stop</code> checks once background tasks finish. Claude can pause by recording a blocked status and a reason in <code>review.md</code>.</dd>
+        <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/voice.sh">When you send a prompt <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
+        <dd>Your chosen voice carries over to each prompt. <code>UserPromptSubmit</code> handles <code>/jellison:voice</code> and adds the persona while it’s on.</dd>
+      </dl>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p><a href="https://github.com/jellison/skills#install">Other clients</a> &nbsp; Codex uses <code>$jellison:</code> and requires hook trust. Antigravity uses <code>/jellison:</code> and omits <code>voice</code>.</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <dialog aria-labelledby="dialog-title">
+    <form method="dialog">
+      <button aria-label="Close">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m2 2 12 12M2 14 14 2"/></svg>
+      </button>
+    </form>
+    <div class="eyebrow">Claude Code plugin</div>
+    <h2 id="dialog-title"></h2>
+    <div id="details"></div>
+    <a class="source">View source <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+  </dialog>
+  <template id="install">
+    <p>Run these commands in order in a Claude Code session.</p>
+    <code>/plugin marketplace add jellison/skills</code>
+    <code>/plugin install jellison@jellison-plugins</code>
+    <p>Use Claude Code 2.1.218 or later on macOS or Linux with Bash, Git 2.31 or later, and jq. On macOS, put Bash 5 before <code>/bin/bash</code> in <code>PATH</code>. For pull requests, sign in to the GitHub CLI.</p>
+  </template>
+  <template id="command">
+    <div class="command">
+      <code></code>
+      <button type="button"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy</span></button>
+    </div>
+  </template>
+</body>
+</html>

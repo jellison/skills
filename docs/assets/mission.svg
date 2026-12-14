@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 940 680" fill="none">
+  <defs>
+    <radialGradient id="space" cx=".69" cy=".72" r=".7">
+      <stop stop-color="#284969"/>
+      <stop offset=".69" stop-color="#0a1929"/>
+      <stop offset="1" stop-color="#060e19"/>
+    </radialGradient>
+    <radialGradient id="sea" cx=".91" cy="1.45" r="1.44">
+      <stop stop-color="#07172b"/><stop offset=".67" stop-color="#0c2941"/>
+      <stop offset=".92" stop-color="#185a81"/><stop offset="1" stop-color="#5ab8ce"/>
+    </radialGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#041122" stop-opacity="0"/><stop offset="1" stop-color="#041122" stop-opacity=".76"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" x2=".1" y2="1">
+      <stop stop-color="#bac5c5"/><stop offset=".32" stop-color="#fff7db"/><stop offset=".7" stop-color="#ebe5d1"/>
+      <stop offset="1" stop-color="#8a9fae"/>
+    </linearGradient>
+    <linearGradient id="flame">
+      <stop stop-color="#ea4e13" stop-opacity="0"/><stop offset=".58" stop-color="#ff7016"/><stop offset=".88" stop-color="#ffc044"/><stop offset="1" stop-color="#fff7d3"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffae36" stop-opacity=".7"/><stop offset=".5" stop-color="#ff6922" stop-opacity=".28"/><stop offset="1" stop-color="#ec573a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="stars" width="303" height="243" patternUnits="userSpaceOnUse">
+      <path d="M2 11h1m29 76h2m33-24h1m24-48h2m42 2h1m60 57h2m76-21h1M101 88h1m13 43h2m146-20h1M12 146h3m52 27h2m15 26h1m79 7h1m82-34h1m36 31h2M144 158h2m44-44h2m-37-60h1M29 227h1m102-4h2m80 11h1m-2-80h1m88-52h1" stroke="#cdedfd" stroke-width="2" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="checks" width="18" height="12" patternUnits="userSpaceOnUse">
+      <path d="M1 0v7" stroke="#a6bccc" stroke-width="2"/>
+    </pattern>
+    <pattern id="panels" width="23" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 0V11H23" stroke="#708794" stroke-width="1.2"/>
+    </pattern>
+    <g id="light" fill="#ffbd56">
+      <circle r="2.7"/><circle r="1.25" cx="11" cy="-6"/><circle r="1.8" cx="8" cy="8"/><circle r="2" cx="20" cy="6"/>
+      <circle r="1.5" cx="22"/><circle r="1.9" cx="-8" cy="6"/><circle r="1.3" cx="-3" cy="-8"/>
+    </g>
+    <path id="cross" d="M-11 0H11M0-11V11" stroke="#a9c1d4" stroke-width="1.5"/>
+    <path id="star" d="M0-11 1.8-2 10 0 2 2 0 11-2 2-10 0-2-2Z" fill="#ffedc2"/>
+    <path id="earth" d="M-7 686C192 493 521 309 943 377V686Z"/>
+    <clipPath id="planet"><use xlink:href="#earth"/></clipPath>
+  </defs>
+
+  <!-- Orbital track -->
+  <path d="M0 0H940V680H0Z" fill="url(#space)"/>
+  <path d="M0 0H940V680H0Z" fill="url(#stars)" opacity=".75"/>
+  <path d="M0 0H940V680H0Z" transform="rotate(35 430 310)" fill="url(#stars)" opacity=".28"/>
+  <use xlink:href="#star" x="89" y="225"/><use xlink:href="#star" x="312" y="118"/>
+  <use xlink:href="#star" x="637" y="62"/><use xlink:href="#star" x="802" y="270"/>
+  <g stroke="#839eb6" opacity=".36">
+    <circle cx="529" cy="303" r="246" stroke-dasharray="2 17" stroke-width="9"/>
+    <circle cx="529" cy="303" r="238" stroke-width="1.4"/>
+    <path d="M129 303H894M529 12V629" stroke-dasharray="20 8 3 8"/>
+    <path d="M14 458Q499-33 978 101M73 658Q478 164 1101 72" stroke-width="2"/>
+  </g>
+  <path d="M329 394Q682 138 943 44" stroke="#ffba4c" stroke-width="3" stroke-dasharray="13 9"/>
+  <circle cx="822" cy="95" r="14" stroke="#ffba4c" stroke-width="2" fill="#0a1929"/>
+  <circle cx="822" cy="95" r="6" fill="#ffba4c"/>
+
+  <!-- Limb, ice fields, cloud bands, and city lights -->
+  <use xlink:href="#earth" stroke="#40a0e3" stroke-opacity=".13" stroke-width="57"/>
+  <use xlink:href="#earth" stroke="#4ac2ec" stroke-opacity=".17" stroke-width="28"/>
+  <use xlink:href="#earth" stroke="#a5eaff" stroke-width="13"/>
+  <use xlink:href="#earth" fill="url(#sea)" stroke="#eefcff" stroke-width="5"/>
+  <g clip-path="url(#planet)">
+    <g fill="#154565">
+      <path d="M98 646 167 606 197 602 225 574 296 551 313 559 366 544 405 557 417 587 440 587 453 611 488 608 563 648 557 656 582 691H28Z"/>
+      <path d="M448 436 504 412 558 405 594 388 645 388 623 419 568 439 555 435 507 457Z"/>
+      <path d="m652 431 72-19 86 5 63-19 89 30v272H747l-43-72 40-50-37-38 14-26-33-27-45-2-36-16Z"/>
+    </g>
+    <g fill="#e2faf7" opacity=".48">
+      <path d="M144 563Q263 472 379 456L318 477Q346 474 387 463L292 501 311 485 240 518Z"/>
+      <path d="M470 424Q580 387 693 387L647 398Q788 383 868 406Q730 391 651 412L678 401 516 424 540 412Z"/>
+      <path d="M772 416Q893 414 953 444L944 462 902 439 845 443 880 432Z"/>
+      <path d="M535 481Q606 453 673 458L613 474 626 482 572 496 596 480 541 486 521 504 505 505Z"/>
+      <path d="M570 536Q688 489 752 523Q704 513 646 528L669 529 616 554 620 544 560 568 526 605 560 551Z"/>
+      <path d="M151 647Q239 583 348 548Q308 568 280 588L366 559 355 569 415 564 362 580 263 609 284 589Z"/>
+      <path d="M469 652Q572 609 631 607L665 592 730 587 777 572 803 578 935 550 907 564 865 576 912 572Q645 623 469 652Z"/>
+    </g>
+    <path d="M0 355H940V680H0Z" fill="url(#shade)"/>
+    <use xlink:href="#light" x="810" y="488"/><use xlink:href="#light" x="848" y="501"/>
+    <use xlink:href="#light" x="771" y="539"/><use xlink:href="#light" x="702" y="466"/>
+    <use xlink:href="#light" x="396" y="585"/><use xlink:href="#light" x="369" y="606"/>
+    <use xlink:href="#light" x="313" y="637"/><use xlink:href="#light" x="877" y="543"/>
+  </g>
+
+  <!-- Shuttle -->
+  <g transform="translate(516 295) rotate(-32) scale(1.12)">
+    <ellipse cx="-224" cy="0" rx="201" ry="74" fill="url(#glow)"/>
+    <path d="M-179-34Q-371-20-529-77Q-379-14-282-8Q-390-5-541-45Q-400 8-285 15Q-375 22-489 9Q-359 40-177 45Z" fill="url(#flame)"/>
+    <path d="M-181-27Q-315-13-437-47Q-350-21-181-6ZM-185-2Q-265 8-364-8Q-293 11-182 18ZM-174 23Q-253 36-345 29Q-289 38-173 38Z" fill="#fff6ca"/>
+    <path d="M-237-37H-350M-337 39l-85-5M-251 53l-52 3M-274-52h-24" stroke="#fa9c26" stroke-width="2"/>
+
+    <!-- Swept wing and far nacelle -->
+    <path d="M-128-26-144-171-133-187-104-187 70-40 134-25Z" fill="#192638" stroke="#668098" stroke-width="2"/>
+    <path d="M-123-24-136-166-125-178H-106L46-38Z" fill="url(#metal)"/>
+    <path d="M-136-166-124-164-83-38-126-33Z" fill="#a0aeb2"/>
+    <path d="M-123-78-134-117-56-117-12-78Z" fill="#f39b2b"/>
+    <path d="M-125-166-96-37M-85-77h54M-105-152l83 84" stroke="#6e7d82" stroke-width="1.7"/>
+    <path d="M-155-66H-48L52-25-148-28Z" fill="#213449"/>
+    <path d="M-172-59H-89L-40-39-168-26Z" fill="url(#metal)"/>
+
+    <!-- Main engines -->
+    <g fill="#263343" stroke="#7c8f9b" stroke-width="2.5">
+      <path d="M-179-39l-29-6v33l30-6Z"/>
+      <path d="M-166-17l-39-6v44l39-4Z"/>
+      <path d="M-164 11l-32 3v32l32-1Z"/>
+    </g>
+    <path d="M-205-43v23M-201-21v41M-192 16v28" stroke="#ffd285" stroke-width="5"/>
+    <path d="M-190-40v15M-196-41v17M-187-19v36M-193-20v38M-178 17v28M-185 17v28" stroke="#53667a" stroke-width="3"/>
+
+    <!-- Pressure hull, cargo bay, and cockpit -->
+    <path d="M-180-48-45-52 43-52Q93-54 134-38Q181-33 224-13Q255 4 222 26Q185 46 109 49L-116 67-174 39Z" fill="#17273a" stroke="#9bb2bb" stroke-width="2"/>
+    <path d="M-176-47Q-3-58 65-51Q109-49 134-38Q162-34 188-27L201-13Q211 3 185 15Q127 48-64 43L-166 35Z" fill="url(#metal)"/>
+    <path d="M-149-44Q-157 2-138 36L-9 39 80 27 73-31 39-47Z" fill="#fff7df"/>
+    <path d="M-127-41Q-138 0-123 32M-86-45Q-92-5-81 36M-35-45Q-42 3-30 36M17-47Q10-4 20 36M66-48Q56-1 73 32" stroke="#a5b4b7" stroke-width="2"/>
+    <path d="M-138-31H63L70 19-135 28ZM-139-11H66" stroke="#728596" stroke-width="2"/>
+    <path d="M-137-41h199M-137 33l207-7" stroke="#faac31" stroke-width="5"/>
+    <path d="M88-41 118-38 146-23 163-4 146 13 87 17Q68-4 88-41Z" fill="#f9f2d8"/>
+    <path d="M102-39 142-30 164-15 159-4 142 9 99 12 114-2 108-20Z" fill="#11243a"/>
+    <path d="m111-33 24 7 11 8-27-2ZM119-16l33 3-11 16-21 1Z" fill="#568598"/>
+    <path d="M133-27l-2 8m5 4-10 18" stroke="#152233" stroke-width="3"/>
+    <path d="M181-29Q216-7 182 17L145 34Q206 20 221 7L222-12Z" fill="#adb9b7"/>
+    <path d="M203-19Q207 2 196 15L165 35 218 21 232 10 230-4Z" fill="url(#panels)"/>
+
+    <!-- Near delta wing -->
+    <path d="M-126 28-143 186-109 202-82 194 96 55 154 38 79 23Z" fill="#122033" stroke="#6b8a9e" stroke-width="2"/>
+    <path d="M-129 29-132 180-111 193-88 187 86 49 131 37 56 29Z" fill="url(#metal)"/>
+    <path d="M-130 41-132 180-110 191-88 63 18 48 93 31Z" fill="#9eb0b7"/>
+    <path d="M-111 192-88 63 48 40M-94 156 47 58M-108 172h37M-117 31l-10 127" stroke="#71889c" stroke-width="2"/>
+    <path d="M-133 117-132 148-38 148 3 117Z" fill="#e8891d"/>
+    <path d="M-131 117h26l-5 31h-22Z" fill="#bd5c13"/>
+    <path d="M-85 89h52l-4 13h-50Z" fill="#273b47"/>
+    <path d="M-116 44-76 25 51 31 120 31-11 54Z" fill="#36495a"/>
+
+    <!-- Engine pod and fin -->
+    <path d="M-171 4-91 2-9 35-82 62-171 52Z" fill="#152638"/>
+    <path d="M-168 7-100 9-21 34-87 50-164 44Z" fill="url(#metal)"/>
+    <path d="m-135 15 45 5 49 12-80-4Z" fill="#f19c26"/>
+    <path d="M-173-22-242-130-215-136-78-23-61 10-158 8Z" fill="#162438" stroke="#748c98" stroke-width="2"/>
+    <path d="M-165-23-229-125-215-126-96-23-82-3-150-2Z" fill="url(#metal)"/>
+    <path d="M-213-98h30l26 23h-43Z" fill="#ffac34"/>
+    <path d="M-217-117-153-23l36 3M-125 15v24m-8-24v23" stroke="#738797" stroke-width="2"/>
+  </g>
+  <g stroke="#a8bdc9" stroke-width="1.6">
+    <path d="M20 60V20H60M880 20h40v40M20 620v40h40M880 660h40v-40" stroke-width="3"/>
+    <path d="M47 301H21M47 338H21M47 375H21M919 301H893M919 338H893M919 375H893"/>
+    <path d="M30 311V328M30 348v17M910 311v17m0 20v17" stroke-width="9" stroke-dasharray="1.5 5"/>
+  </g>
+  <path d="M362 20H579V32H362ZM362 648H579V660H362Z" fill="url(#checks)"/>
+  <path d="M462 17h17l-8 13ZM462 663h17l-8-13Z" fill="#ffb23e"/>
+  <use xlink:href="#cross" x="153" y="148"/><use xlink:href="#cross" x="766" y="602"/>
+</svg>
