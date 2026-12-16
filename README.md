@@ -34,7 +34,7 @@ Start a fresh `agy` session after installing so `SessionStart` loads the workflo
 
 - Claude Code 2.1.218 or later, Codex CLI (tested with 0.174.0), or Antigravity CLI (tested with 1.5.25).
 - macOS or Linux with bash, git 2.31 or later, and jq.
-- A signed-in `gh` for landing through a GitHub pull request.
+- To land through a pull or merge request, a hosting CLI or MCP tool the agent can use to open one on your remote's host, such as a signed-in `gh` for GitHub.
 
 ## Skills
 
@@ -44,7 +44,7 @@ Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` 
 | :- | :- | :- |
 | `intent [change]` | You, or the agent once you agree | Interviews you and records the acceptance criteria in an approved intent. |
 | `build` | You or the agent | Plans the design in `plan.md`, paper-reviews it, implements in slices, verifies each criterion, and reviews the result in rounds. |
-| `land <branch>` or `land pr [base]` | You, or the agent when you ask it to land | Lands the current branch locally or opens a pull request. |
+| `land <branch>` or `land pr [base]` | You, or the agent when you ask it to land | Lands the current branch locally or opens a pull or merge request. |
 | `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull or merge request, or uncommitted work. Independent read-only reviewers cover each lens, and a language lens, such as the Go Expert, joins when the change has files in its language. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
 | `afk [task]` | You | Keeps working while you are away and reports decisions when it finishes. Leaves landing to you. |
 | `handoff [next focus]` | You | Writes a handoff to a unique file in `/tmp` for another session. |
@@ -64,11 +64,11 @@ Reviewers on every review can fetch web pages while they read the code under rev
 
 1. **Agree on the intent.** The agent interviews you in numbered rounds, each question with a recommended answer. It creates a worktree for the feature on branch `feat/<slug>` and writes `docs/sdlc/<slug>/intent.md` there. When you approve, it commits the intent.
 2. **Build in the feature worktree.** Claude Code enters the worktree during the interview. In Codex CLI, use the `/cd <absolute-worktree>` command from the interview or start a fresh session with `codex -C <absolute-worktree>`. In Antigravity, start a fresh session in the worktree (`cd <absolute-worktree> && agy`). Invoke the build skill there. For non-trivial changes, the agent explores the codebase, writes `docs/sdlc/<slug>/plan.md`, and runs a fresh read-only paper review before coding. Trivial, localized changes skip formal planning. The agent then delegates implementation in slices, checks off each criterion with evidence, and reviews the branch. It fixes every finding in the first round. Later rounds review the fixes at a rising severity floor until a round comes back clean.
-3. **Land the branch.** The agent rebases the feature, runs the repository’s checks, and squashes the work to one commit, dropping the feature’s `docs/sdlc` files. A local land fast-forwards the target branch. A PR land pushes the feature and opens a pull request.
+3. **Land the branch.** The agent rebases the feature, runs the repository’s checks, and squashes the work to one commit, dropping the feature’s `docs/sdlc` files. A local land fast-forwards the target branch. A PR land pushes the feature and opens a pull or merge request.
 
 All three harnesses share the same feature worktrees and the same `intent.md`, `plan.md`, and `review.md` files. To pick up a feature in a different harness later, start that harness in the feature's worktree.
 
-A local land removes the worktree and feature branch. Claude Code leaves the worktree first. Codex and Antigravity sessions can't leave it, so `land` reports the new commit and then removes both as its last command. Afterwards, use `/cd <main-checkout>` to keep working in Codex, or start a new Antigravity session in the main checkout. If git refuses the removal, for example because the worktree has untracked files, `land` leaves both in place and gives you the cleanup command. A PR land keeps both for follow-ups. After the PR merges, run this from the main checkout using the path and branch from `git worktree list`.
+A local land removes the worktree, the feature branch, and anything else made only for the work. Claude Code leaves the worktree first. Codex and Antigravity sessions can't leave it, so `land` reports the new commit and then removes them as its last command. Afterwards, use `/cd <main-checkout>` to keep working in Codex, or start a new Antigravity session in the main checkout. If git refuses the removal, for example because the worktree has untracked files, `land` stops there and tells you exactly what remains. A PR land keeps the worktree and branch for follow-ups. After the PR merges, run this from the main checkout using the path and branch from `git worktree list`.
 
 ```bash
 git worktree remove <path> && git branch -D <branch>

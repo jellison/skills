@@ -161,12 +161,12 @@
             </svg>
             <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
             <h3>land</h3>
-            <p>Squash the branch into one commit and land it locally or open a pull request.</p>
+            <p>Squash the branch into one commit and land it locally or open a pull or merge request.</p>
           </a>
           <template>
             <code>/jellison:land main</code>
             <p>Run this only when you want to land the current branch. Claude rebases it onto <code>main</code>, runs the repository checks, and squashes the result. A local land fast-forwards <code>main</code> and removes the feature worktree and branch.</p>
-            <p>Use <code>/jellison:land pr main</code> to push and open a pull request instead. You can also land a branch you built outside this workflow.</p>
+            <p>Use <code>/jellison:land pr main</code> to push and open a pull or merge request instead. You can also land a branch you built outside this workflow.</p>
           </template>
         </li>
         <li data-group="utilities">
@@ -244,7 +244,7 @@
         </li>
         <li>
           <div class="track"><h3>land</h3></div>
-          <p>When you ask, Claude rebases, runs checks, and squashes the work into one commit. It fast-forwards your local branch or pushes and opens a pull request.</p>
+          <p>When you ask, Claude rebases, runs checks, and squashes the work into one commit. It fast-forwards your local branch or pushes and opens a pull or merge request.</p>
         </li>
       </ol>
       <p class="note">The feature’s notes live in <code>docs/sdlc/&lt;slug&gt;/</code> in its worktree. Claude leaves them out of the final commit.</p>
@@ -292,7 +292,7 @@
     <p>Run these commands in order in a Claude Code session.</p>
     <code>/plugin marketplace add jellison/skills</code>
     <code>/plugin install jellison@jellison-plugins</code>
-    <p>Use Claude Code 2.1.218 or later on macOS or Linux with Bash, Git 2.31 or later, and jq. On macOS, put Bash 5 before <code>/bin/bash</code> in <code>PATH</code>. Sign in to the GitHub CLI to land through a GitHub pull request.</p>
+    <p>Use Claude Code 2.1.218 or later on macOS or Linux with Bash, Git 2.31 or later, and jq. On macOS, put Bash 5 before <code>/bin/bash</code> in <code>PATH</code>. To land through a pull or merge request, Claude needs a way to open one on your remote's host, such as a signed-in GitHub CLI.</p>
   </template>
   <template id="command">
     <div class="command">
