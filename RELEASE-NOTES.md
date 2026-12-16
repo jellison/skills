@@ -1,5 +1,9 @@
 # Release notes
 
+## v0.5.1 (2026-12-15)
+
+- fix(land): state the outcome instead of the commands
+
 ## v0.5.0 (2026-12-14)
 
 - feat(review): resolve PR/MR intent without hardcoded gh and run in-session on Claude
