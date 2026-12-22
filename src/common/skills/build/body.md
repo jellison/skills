@@ -1,10 +1,23 @@
-Build the intent where this session is. The intent is the `docs/sdlc/*/intent.md` in this checkout, and its review state is the `review.md` next to it. If there is no intent here, tell the owner and stop: there is nothing to build.
+Build in this checkout. The hooks use the session directory to identify the feature, so stay here and have subagents work here too. Commit only paths changed for this build. Leave unrelated work untouched, including staged changes.
 
-Don't `cd` elsewhere during the build: the hooks read where the session is to know which feature to gate. Subagents you start work here too; don't give them worktrees of their own.{{entry_check}}
+- **With a request**, use the change or review findings the owner gave to `jellison:build`. Skip the intent interview and approval step.
+- **Without a request**, build or resume the committed intent here. After the entry check, skip direct setup and go to **Start the loop**. If there is no intent, stop and tell the owner they can supply a request or enter the feature's worktree.{{entry_check}}
+
+## Set up a direct request
+
+Keep the current branch for an existing change, including a pull request. On the default branch, start from a clean checkout and run `git switch -c feat/<slug>` before writing anything. Choose a fresh, short kebab-case slug. Stop if the switch fails or HEAD is detached.
+
+On `feat/<slug>`, use `docs/sdlc/<slug>/intent.md`. On other branches, use the only `docs/sdlc/*/intent.md` here, or pick an unused slug if there is none. Stop if the choice is ambiguous, an existing intent has pending edits, or the feature has a plan or review but no intent.
+
+Record the request briefly in `intent.md` under `## Build request`. Include the owner's constraints, who uses the result, how exposed it is, and one unchecked `- [ ]` item per observable outcome. For review findings, check them against the code and describe the behavior each fix should produce. If the branch already has work, capture its original purpose from the changes and any available PR description so reviewers understand the whole branch.
+
+Keep existing scope and add only missing criteria. If a finding shows a checked criterion fails, reopen it and replace its stale evidence after the fix. Preserve all other evidence. Treat added or reopened work as new. Resume without duplicating the request only when the work is unchanged.
+
+Commit just the note if it changed. Before starting the loop, confirm that the note is committed, has no pending edits, and contains at least one criterion.
 
 ## Start the loop
 
-At entry, including on resume, create or update `review.md` with `status: building` and an empty `blocked-reason`. {{session_tracking}} Commit the update. A new file starts like this:
+Create or update `review.md` beside `intent.md` with `status: building` and an empty `blocked-reason`. {{session_tracking}} For new work, reset `round` to 1 and clear `round-start` and `reviewed`. On resume, preserve the round and review history. Commit the update. A new file starts like this:
 
 ```markdown
 ---
@@ -27,9 +40,11 @@ When it holds the session, its message names what is missing and the next review
 
 ## Plan before coding
 
-Skip formal planning only for trivial, localized changes (no new modules, interfaces, or structural choices), or on resume when implementation is already complete or in review rounds (unless remaining work needs a plan). On resume, if a committed `docs/sdlc/<slug>/plan.md` already exists, reuse it instead of redesigning from scratch; update and commit it only when implementation reveals a real mismatch.
+Every direct request that adds or reopens work gets a plan and a paper review, even for a small fix. Keep the plan proportional to the change. For an approved intent alone, trivial, localized changes with no new modules, interfaces, or structural choices may skip planning.
 
-Otherwise, explore the relevant codebase through read-only subagents before writing production code, then write `docs/sdlc/<slug>/plan.md` as a short architectural blueprint (not copy-pasted code) covering:
+On resume, reuse the committed plan if it covers the current request. If `## Build request` has no plan covering it yet, plan and review it now. Otherwise, skip planning when implementation is complete or review rounds are underway, unless remaining work needs a plan.
+
+To plan, explore the relevant codebase through read-only subagents, then write or update `docs/sdlc/<slug>/plan.md` as a short design covering:
 
 - **Codebase context:** relevant repo patterns, conventions, existing helpers, and architecture rules in `CLAUDE.md`, `AGENTS.md`, ADRs, and docs
 - **Design and boundaries:** chosen structure, single responsibilities, key interfaces and contracts, and state ownership
@@ -65,6 +80,6 @@ Revise `plan.md` once for substantive findings, commit it, and move straight int
 
 A criterion marked `(owner checks)` gets its evidence from what you prepared for the owner to check, such as `(verified: ready for the owner to open X and confirm Y)`.
 
-When the owner asks to pause, or only they can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. Invoking `jellison:build` again in this worktree resumes it.
+When the owner asks to pause, unrelated edits prevent a clean finish, or only the owner can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. Invoking `jellison:build` again in this worktree resumes it.
 
-When the build gate passes (every criterion is verified and the last round came back clean), set `status: done` in `review.md`, commit it, and tell the owner the feature is ready for the `jellison:land` skill. Mention any judgment call that bends the intent.
+When the build gate passes, set `status: done` in `review.md` and commit it. For an existing pull or merge request, report the local fixes and verification. Otherwise tell the owner the feature is ready for the `jellison:land` skill. Mention any judgment call that bends the intent.

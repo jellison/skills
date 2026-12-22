@@ -4,7 +4,7 @@
     "post_approval": "Give the owner the exact `/cd <absolute-worktree>` command to enter the worktree in this session, or `codex -C <absolute-worktree>` to start a new session there. They can then invoke `$jellison:build`."
   },
   "build": {
-    "entry_check": "\n\nIn the main Codex session, first run the installed plugin's `../../hooks/build-gate.sh --check`, resolving the script relative to this SKILL.md and leaving the command's working directory at the session root. Run it on every invocation, including when you selected the skill from the owner's request. If it fails, relay its reason and stop before editing anything.",
+    "entry_check": "\n\nIn the main Codex session, check every invocation before editing anything. Resolve `../../hooks/build-gate.sh` relative to this SKILL.md and run it from the session root. Without a request, use `--check`. For a direct request, use `--check --direct` before setup, then `--check` once the note is committed. If either check fails, relay its reason and stop.",
     "session_tracking": "Include the `codex-session` line printed by the entry check in the front matter, and remove any previous `agy-session` field. The plugin uses `codex-session` to run its Stop gate only for the session doing the build.",
     "plan_review_dispatch": "Use `spawn_agent` with `fork_turns: \"none\"` (or `fork_context: false`), and forbid file edits or state-changing git commands."
   },

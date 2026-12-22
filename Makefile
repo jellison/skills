@@ -26,6 +26,7 @@ check:
 	scripts/ci-check.sh
 	$(PYTHON) scripts/check-codex.py
 	$(PYTHON) scripts/check-agy.py
+	$(PYTHON) scripts/check-build.py
 	$(PYTHON) scripts/check-voice.py
 	$(PYTHON) scripts/check-release.py
 

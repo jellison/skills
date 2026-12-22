@@ -20,7 +20,7 @@ Resolve the intent in this strict priority order:
 1. **`docs/sdlc/<slug>/intent.md`** on the side of the change being reviewed. Check it first:
    - **A PR/MR reference**: the slug comes from its head branch when that is `feat/<slug>`. Read it at the PR/MR's SHA (`git show <sha>:docs/sdlc/<slug>/intent.md`).
    - **A branch**: the slug comes from the branch name when it is `feat/<slug>`. Read it at that branch (`git show <branch>:docs/sdlc/<slug>/intent.md`).
-   - **A range or no target**: the slug comes from the current branch when it is `feat/<slug>`, so reviewing a few fix commits on a feature still uses the feature's intent and stakes.
+   - **A range or no target**: the slug comes from the current branch when it is `feat/<slug>`. When `jellison:build` requests a review on another named branch, use the sole `docs/sdlc/*/intent.md` in its checkout. This keeps the same scope and stakes across review rounds.
 
    If `intent.md` exists, use it and stop. Do not look up a PR/MR or ask the user. (When reviewing someone else's PR/MR reference, still tell the reviewers that the PR/MR author wrote `intent.md`, so it is the author's claims rather than the stakes.)
 

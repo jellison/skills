@@ -5,8 +5,10 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 
 mode=hook
+request=""
 if [ "${1:-}" = --check ]; then
   mode=check
+  if [ "${2:-}" = --direct ]; then request=--direct; fi
   INPUT=$(jq -n --arg cwd "$PWD" '{cwd: $cwd}')
 else
   INPUT=$(cat)
@@ -20,6 +22,7 @@ else
     echo '{}'
     exit 0
   fi
+  request=${prompt#"${BASH_REMATCH[0]}"}
 
   # PreInvocation fires before every model call in the turn while lastUserInput
   # still holds the slash command. Once this conversation has already entered
@@ -47,7 +50,7 @@ refuse() {
 }
 
 check_build_entry "/jellison:" \
-  "Start an Antigravity session in the feature worktree (cd <feature-worktree> && agy), then run /jellison:build."
+  "Start an Antigravity session in the feature worktree (cd <feature-worktree> && agy), then run /jellison:build." "$request"
 
 if [ "$mode" = hook ]; then
   echo '{}'

@@ -7,8 +7,12 @@ set -euo pipefail
 INPUT=$(cat)
 event=$(json_field .hook_event_name)
 case $event in
-  UserPromptExpansion) name=$(json_field .command_name) ;;
-  PreToolUse) name=$(json_field .tool_input.skill) ;;
+  UserPromptExpansion)
+    name=$(json_field .command_name)
+    request=$(json_field .command_args) ;;
+  PreToolUse)
+    name=$(json_field .tool_input.skill)
+    request=$(json_field .tool_input.args) ;;
   *) exit 0 ;;
 esac
 name=${name#/}
@@ -25,4 +29,4 @@ refuse() {
 }
 
 check_build_entry "/jellison:" \
-  "Enter the feature's worktree with EnterWorktree (path from git worktree list), or start Claude there, then run /jellison:build again."
+  "Enter the feature's worktree with EnterWorktree (path from git worktree list), or start Claude there, then run /jellison:build again." "$request"

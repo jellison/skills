@@ -90,8 +90,8 @@ def check_hooks(tmp: Path) -> None:
     assert CONV_ID in msg, msg
     assert "Default branch: `main`" in msg, msg
 
-    # 2. PreInvocation blocks /jellison:build and /build on main, ignores non-build prompts.
-    for prompt in ("/jellison:build", "/build", "  /jellison:build now"):
+    # 2. PreInvocation blocks bare builds on main and ignores unrelated prompts.
+    for prompt in ("/jellison:build", "/build", "  /jellison:build \t"):
         res = invoke("PreInvocation", lastUserInput=prompt, invocationNum=1, initialNumSteps=0)
         assert res["terminationBehavior"] == "terminate", res
         assert "Build refused:" in res["injectSteps"][0]["errorMessage"]["userMessage"], res

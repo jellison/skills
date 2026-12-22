@@ -65,16 +65,15 @@ worktrees() {
 
 # Return codes of feature_at and hook_feature.
 # shellcheck disable=SC2034 # used by the hooks that source this file
-NOT_GIT=1 NO_FEATURE=2 ON_DEFAULT=3 NO_INTENT=4
+NOT_GIT=1 NO_FEATURE=2 ON_DEFAULT=3 NO_INTENT=4 MULTIPLE_INTENTS=5
 
 # The feature checked out where directory $1 is. Sets wt to the checkout's top
 # level (whenever $1 is in one) and slug to the feature's slug: the one of a
 # feat/<slug> branch, else of the one docs/sdlc/*/intent.md in the checkout.
 # A checkout on the default branch is never a feature. Returns 0 when the
-# feature's intent.md exists, else NOT_GIT, ON_DEFAULT, NO_FEATURE (no feat/
-# branch and no intent or several), or NO_INTENT (a feat/<slug> branch with no
-# docs/sdlc/<slug>/intent.md). It sets the globals wt and slug, so call it
-# through command substitution only when the caller wants a subshell.
+# feature's intent.md exists. A feat/<slug> branch without its intent returns
+# NO_INTENT. Other branches need exactly one intent for the hooks to know
+# which one to use (NO_FEATURE or MULTIPLE_INTENTS otherwise).
 feature_at() {
   local branch default f
   wt="" slug=""
@@ -90,7 +89,7 @@ feature_at() {
     *)
       for f in "$wt"/docs/sdlc/*/intent.md; do
         [ -f "$f" ] || continue
-        [ -z "$slug" ] || { slug=""; return "$NO_FEATURE"; }
+        [ -z "$slug" ] || { slug=""; return "$MULTIPLE_INTENTS"; }
         slug=$(basename "$(dirname "$f")")
       done
       [ -n "$slug" ] || return "$NO_FEATURE"
@@ -208,27 +207,52 @@ gate_failures() {
   fi
 }
 
+# A worktree can match HEAD while the index holds a different checklist.
+# Check both comparisons so a build cannot overwrite staged edits.
+intent_paths_clean() {
+  git -C "$1" diff --cached --quiet HEAD -- "$2" &&
+    git -C "$1" diff --quiet -- "$2"
+}
+
 # Build-entry check shared across all hosts. Requires the caller to define
 # `refuse <message>` and pass:
 #   $1: skill prefix (e.g. "/jellison:" or "$jellison:")
 #   $2: instruction for entering a feature worktree
-# Sets globals wt and slug on success.
+#   $3: text after the command, or --direct for the setup preflight
 check_build_entry() {
   local skill_prefix=$1 enter=$2 rc=0 default rel total
   hook_feature || rc=$?
   [ "$rc" -ne "$NOT_GIT" ] || refuse "not inside a git repository."
   default=$(default_branch "$wt") || refuse "$NO_DEFAULT_BRANCH."
 
+  # A direct request can start a branch or supply its first checklist. Once
+  # the file exists it must pass the same checks as a bare build.
+  if [[ ${3:-} =~ [^[:space:]] ]]; then
+    git -C "$wt" symbolic-ref --quiet HEAD >/dev/null ||
+      refuse "check out a branch before starting a build from a request."
+    case $rc in
+      "$ON_DEFAULT")
+        [ -z "$(git -C "$wt" status --porcelain)" ] ||
+          refuse "the default branch $default must be clean before creating a feature branch."
+        return 0 ;;
+      "$NO_FEATURE"|"$NO_INTENT")
+        intent_paths_clean "$wt" 'docs/sdlc/*/intent.md' ||
+          refuse "resolve pending changes to intent.md before starting a new build."
+        return 0 ;;
+    esac
+  fi
+
   case $rc in
     "$ON_DEFAULT") refuse "this session is in $wt on the default branch $default, not in a feature worktree. $enter" ;;
-    "$NO_FEATURE") refuse "this session is in $wt, which is not a feature worktree (no feat/<slug> branch and not exactly one docs/sdlc/<slug>/intent.md). $enter" ;;
-    "$NO_INTENT") refuse "$wt has no docs/sdlc/$slug/intent.md. Write and commit the intent first (${skill_prefix}intent)." ;;
+    "$MULTIPLE_INTENTS") refuse "multiple intents in $wt. $enter" ;;
+    "$NO_FEATURE") refuse "no feature in $wt. Supply a request with ${skill_prefix}build or enter a feature worktree. $enter" ;;
+    "$NO_INTENT") refuse "$wt has no docs/sdlc/$slug/intent.md. Supply a request with ${skill_prefix}build or commit an intent first (${skill_prefix}intent)." ;;
   esac
 
   rel="docs/sdlc/$slug/intent.md"
   git -C "$wt" ls-files --error-unmatch -- "$rel" >/dev/null 2>&1 ||
     refuse "$rel is not committed in $wt. The owner approves the intent by committing it."
-  if ! git -C "$wt" diff --quiet HEAD -- "$rel"; then
+  if ! intent_paths_clean "$wt" "$rel"; then
     refuse "$rel has uncommitted edits in $wt. Commit them (that is the owner's approval) or discard them."
   fi
   read -r total _ <<<"$(criteria_stats "$wt/$rel")"
@@ -290,11 +314,13 @@ session_repo_context() {
 # in callers.
 session_guidance() {
   local skill_prefix=$1 worktree_entry=$2 parallel_writers=$3 text
-  text=$(cat <<'GUIDANCE'
+  # Bash 3.2 misparses this heredoc inside a command substitution.
+  IFS= read -r -d '' text <<'GUIDANCE' || :
 ## How features move (jellison plugin)
 
 - `{{skill_prefix}}intent` works out the intent with the owner and writes `docs/sdlc/<slug>/intent.md` in the feature's own worktree on branch `feat/<slug>`. {{worktree_entry}} Commit the intent once the owner approves it.
-- `{{skill_prefix}}build` runs the implement-review loop where the session is; the hooks take the feature from there, so don't `cd` away while building. The build first sets `status: building` in the feature's `review.md`, and while a build is in progress (that status) a hook holds the session until every acceptance criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. The build sets `status: done` when the gate passes.
+- `{{skill_prefix}}build <request>` skips the intent interview and records a short checklist on the current branch. On a clean default branch, create a new `feat/<slug>` branch here first. Pass the request as skill arguments when invoking build for the owner.
+- `{{skill_prefix}}build` without a request starts or resumes a committed intent. Both paths plan, implement, and review in the current checkout. Don't `cd` away while building. While `review.md` says `status: building`, a hook holds the session until every acceptance criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. The build sets `status: done` when the gate passes.
 - `{{skill_prefix}}land <branch>` or `{{skill_prefix}}land pr [base]` squashes the feature to one commit without `docs/sdlc` and fast-forwards the branch or opens a pull request. Invoke it only when the owner explicitly asks to land, by command or in conversation.
 
 ## Orchestrator mode
@@ -317,11 +343,10 @@ On a feature branch, you may commit your own changes for the current task locall
 
 Use conventional commits: `<type>(<scope>): <description>`, imperative and specific. Follow the repository's own commit guide when it has one.
 GUIDANCE
-  )
   text=${text//\{\{skill_prefix\}\}/"$skill_prefix"}
   text=${text//\{\{worktree_entry\}\}/"$worktree_entry"}
   text=${text//\{\{parallel_writers\}\}/"$parallel_writers"}
-  printf '%s' "$text"
+  printf '%s' "${text%$'\n'}"
 }
 
 # Format the stop-gate refusal message for slug $1, newline-separated failures

@@ -127,10 +127,12 @@
             <p>Build in small steps, verify each requirement, and fix review findings.</p>
           </a>
           <template>
+            <code>/jellison:build Fix the CSV quoting issue from the review</code>
+            <p>Pass a change or review findings directly. Claude records a short checklist in <code>intent.md</code>, writes <code>plan.md</code>, and gets the plan reviewed before coding. It uses your current branch or creates a new branch if you’re on the clean default branch.</p>
             <code>/jellison:build</code>
-            <p>Start in the feature worktree. Claude usually writes <code>plan.md</code> and sends it to fresh reviewers before coding. A small, localized edit can skip that step.</p>
+            <p>Run without arguments to build an approved intent or resume a paused build in its worktree. With an approved intent, a small, localized edit can skip planning.</p>
             <p>Subagents implement and test each part. Claude records the results in <code>intent.md</code> and runs <code>review</code> on the whole branch. It fixes the findings and tracks each round in <code>review.md</code>.</p>
-            <p>The second round checks the fixes for nice-to-haves and critical issues. Later rounds focus on critical issues. Run the same command to resume a paused build.</p>
+            <p>The second round checks the fixes for nice-to-haves and critical issues. Later rounds focus on critical issues.</p>
           </template>
         </li>
         <li data-group="workflow">
@@ -147,7 +149,7 @@
           </a>
           <template>
             <code>/jellison:land main</code>
-            <p>Run this only when you want to land the current branch. Claude rebases it onto <code>main</code>, runs the repository checks, and squashes the result. A local land fast-forwards <code>main</code> and removes the feature worktree and branch.</p>
+            <p>Run this only when you want to land the current branch. Claude rebases it onto <code>main</code>, runs the repository checks, and squashes the result. A local land fast-forwards <code>main</code> and removes the feature branch and any linked worktree created for it.</p>
             <p>Use <code>/jellison:land pr main</code> to push and open a pull or merge request instead. You can also land a branch you built outside this workflow.</p>
           </template>
         </li>
@@ -228,7 +230,7 @@
 
     <section class="wrap" id="workflow" aria-labelledby="workflow-title">
       <h2 id="workflow-title">The workflow</h2>
-      <p class="intro">The workflow has three steps. <code>build</code> runs <code>review</code> automatically. You can also run <code>review</code> on its own, even on a teammate’s pull request.</p>
+      <p class="intro">Start with <code>build</code> if you know what to change, or use <code>intent</code> first to work out the requirements. <code>build</code> runs <code>review</code> automatically. You can also run <code>review</code> on its own, even on a teammate’s pull request.</p>
       <ol class="flow">
         <li>
           <div class="track"><h3>intent</h3></div>
@@ -260,7 +262,7 @@
         <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/session-start.sh">When a session starts <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
         <dd>Claude sees the default branch, the workflow, and any features in progress. <code>SessionStart</code> adds this context on startup and when you resume, clear, or compact a session.</dd>
         <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/build-gate.sh">Before a build <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
-        <dd>Run the build in the feature’s worktree. It needs a committed <code>intent.md</code> with no pending edits and at least one acceptance criterion. <code>UserPromptExpansion</code> checks when you type <code>/jellison:build</code>. <code>PreToolUse</code> checks when Claude calls it.</dd>
+        <dd>With a direct request, Claude can create the checklist. An existing <code>intent.md</code> must be committed with no pending edits and at least one acceptance criterion. <code>UserPromptExpansion</code> checks when you type <code>/jellison:build</code>. <code>PreToolUse</code> checks when Claude calls it.</dd>
         <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/stop-gate.sh">Before Claude stops <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
         <dd>An active build needs evidence for each criterion, a clean worktree, changes outside <code>docs/sdlc</code>, and a passing review that covers the current code. <code>Stop</code> checks once background tasks finish. Claude can pause by recording a blocked status and a reason in <code>review.md</code>.</dd>
         <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/voice.sh">When you send a prompt <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>

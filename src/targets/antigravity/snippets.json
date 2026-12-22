@@ -4,7 +4,7 @@
     "post_approval": "Give the owner the exact command to start an Antigravity session in the new worktree (`cd <absolute-worktree> && agy`) and invoke `/jellison:build` there."
   },
   "build": {
-    "entry_check": "\n\nFirst run the installed plugin's `../../hooks/build-gate.sh --check`, resolving the script relative to this SKILL.md and leaving the command's working directory at the session root. Run it on every invocation, including when you selected the skill from the owner's request. If it fails, relay its reason and stop before editing anything.",
+    "entry_check": "\n\nCheck every invocation before editing anything. Resolve `../../hooks/build-gate.sh` relative to this SKILL.md and run it from the session root. Without a request, use `--check`. For a direct request, use `--check --direct` before setup, then `--check` once the note is committed. If either check fails, relay its reason and stop.\n\nAntigravity checks for pending edits on each model call. Write the note with a quoted heredoc, stage it, and commit only that path in a single shell call.",
     "session_tracking": "Include `agy-session: <conversationId>` in the front matter (using this session's conversation ID from `<user_information>` or the startup context), and remove any previous `codex-session` field. The plugin uses `agy-session` to run its Stop gate only for the session doing the build. Invoke implementation and fixer subagents with `Workspace: \"inherit\"`.",
     "plan_review_dispatch": "Use `research` subagents (`TypeName: \"research\"`, `Workspace: \"inherit\"`)."
   },
