@@ -220,8 +220,13 @@ section {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.05rem;
+}
+@media (min-width: 66.01rem) {
+  .cards { grid-template-columns: repeat(12, 1fr); }
+  .cards li { grid-column: span 3; }
+  .cards li[data-group="workflow"] { grid-column: span 4; }
 }
 .card {
   display: block;
@@ -271,14 +276,13 @@ section {
 .flow {
   --gap: clamp(2.5rem, 6vw, 6rem);
   display: grid;
-  grid-template-columns: 1fr 1.33fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--gap);
 }
 .track {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
   position: relative;
   min-height: 5.5rem;
   margin-bottom: 1.4rem;
@@ -287,7 +291,6 @@ section {
   color: var(--light);
 }
 .track h3 { font: 500 clamp(1.15rem, 1.9vw, 1.5rem)/1 var(--mono); }
-.track svg { fill: none; stroke: var(--orange); stroke-width: 2; }
 .flow li + li .track::before, .flow li + li .track::after {
   content: "";
   position: absolute;
@@ -305,18 +308,17 @@ section {
   border-width: 2px 2px 0 0;
   background: none;
 }
-.flow p + p { margin-top: .65rem; }
 .note {
   margin-top: 2.2rem;
   border-left: 3px solid var(--orange);
   padding-left: 1rem;
 }
-#hooks {
+.split {
   display: grid;
   grid-template-columns: 41% 1fr;
   gap: 10%;
 }
-#hooks p + p { margin-top: 1.2rem; }
+.split p + p { margin-top: 1.2rem; }
 pre {
   padding: 1.2rem;
   margin-block: 1rem;
@@ -384,26 +386,25 @@ dialog h2 { margin: 1.5rem 0; font-size: 3rem; }
 .command button:hover { color: var(--light); }
 .source { display: inline-block; margin-top: 1.6rem; font-weight: 680; }
 
-@media (max-width: 66rem) {
-  .wrap { width: 90%; }
-  nav { gap: 1.3rem; }
-  .sections { gap: 1.3rem; }
+@media (max-width: 78rem) {
+  nav, .sections { gap: 1.3rem; }
   .github span, .github .icon { display: none; }
   .github { min-height: 2.5rem; }
+}
+
+@media (max-width: 66rem) {
+  .wrap { width: 90%; }
   .hero { grid-template-columns: 54% 46%; }
   .hero p { max-width: 97%; }
   .card { padding: 1.2rem; }
-  .cards { grid-template-columns: repeat(2, 1fr); }
-  #hooks { grid-template-columns: 43% 1fr; gap: 6%; }
-  .track { gap: .7rem; }
-  .track svg { width: 2.5rem; }
+  .split { grid-template-columns: 43% 1fr; gap: 6%; }
 }
 
-@media (max-width: 55rem) {
+@media (max-width: 60rem) {
   main :is(section, a, button) { scroll-margin-top: max(6.6rem, var(--header-height, 0px)); }
   nav { flex-wrap: wrap; padding-block: .85rem .65rem; gap: .7rem 1rem; }
   .github { margin-left: auto; }
-  .sections { order: 1; justify-content: space-between; width: 100%; }
+  .sections { order: 1; justify-content: space-between; width: 100%; gap: .5rem; }
   .sections a { padding-block: .25rem; }
 }
 
@@ -413,7 +414,7 @@ dialog h2 { margin: 1.5rem 0; font-size: 3rem; }
   .hero-art { max-width: 30rem; justify-self: center; }
   h1 { font-size: clamp(3.5rem, 13.7vw, 6rem); }
   section { padding-block: 2.6rem; }
-  .flow, #hooks { display: block; }
+  .flow, .split { display: block; }
   .flow li { position: relative; padding-left: 1.7rem; }
   .flow li + li { margin-top: 2.2rem; }
   .flow li:not(:last-child)::before {
@@ -475,6 +476,7 @@ dialog h2 { margin: 1.5rem 0; font-size: 3rem; }
 
 @media (max-width: 23rem) {
   nav { column-gap: .5rem; }
+  .sections { font-size: .86rem; }
   .brand { font-size: 1.12rem; gap: .35rem; }
   .filters button { padding-inline: .6rem; }
   .actions { flex-wrap: wrap; gap: .8rem; font-size: .87rem; }

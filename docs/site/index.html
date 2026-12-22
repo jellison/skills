@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Skills for Claude Code · jellison/skills</title>
-  <meta name="description" content="Explore seven Claude Code skills. See how the jellison plugin takes a feature from an agreed intent to a reviewed commit, and which checks its hooks enforce.">
+  <title>Agentic engineering with Claude Code · jellison/skills</title>
+  <meta name="description" content="Seven skills for agentic engineering in your existing codebase. Explore requirements, build and test a change, or review a pull request with Claude Code.">
   <link rel="icon" href="assets/mark.svg">
   <script>
     function requestedStyle() {
@@ -37,6 +37,7 @@
         <a href="#skills">Skills</a>
         <a href="#workflow">Workflow</a>
         <a href="#hooks">How it works</a>
+        <a href="#compare">Compare</a>
       </div>
       <a class="github" aria-label="GitHub" href="https://github.com/jellison/skills">
         <svg width="19" height="19" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -62,9 +63,9 @@
   <main>
     <div class="hero wrap">
       <div class="hero-copy">
-        <div class="eyebrow">Claude Code plugin</div>
-        <h1>Skills for<br>Claude Code<span>.</span></h1>
-        <p>Seven skills for planning, building, and reviewing changes. You approve the scope and decide when to land.</p>
+        <div class="eyebrow">Skills for Claude Code</div>
+        <h1>Agentic<br>engineering<span>.</span></h1>
+        <p>You define how the software should behave. Claude builds the change in your codebase, runs tests, and brings in independent reviewers. You decide what ships.</p>
         <div class="actions">
           <a class="install" href="https://github.com/jellison/skills#install" data-dialog="install">
             <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m2 5 5 5-5 5M10 15h8"/></svg>
@@ -83,8 +84,8 @@
         <h2 id="skills-title">The skills</h2>
         <div class="filters" role="group" aria-label="Filter skills" hidden>
           <button type="button" data-filter="all" aria-pressed="true">All <span>7</span></button>
-          <button type="button" data-filter="workflow" aria-pressed="false">Workflow <span>4</span></button>
-          <button type="button" data-filter="utilities" aria-pressed="false">Utilities <span>3</span></button>
+          <button type="button" data-filter="workflow" aria-pressed="false">Workflow <span>3</span></button>
+          <button type="button" data-filter="standalone" aria-pressed="false">Standalone <span>4</span></button>
         </div>
       </div>
       <ul class="cards">
@@ -102,12 +103,12 @@
             </svg>
             <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
             <h3>intent</h3>
-            <p>Turn an idea into acceptance criteria you can approve.</p>
+            <p>Explore an idea, weigh trade-offs, and turn it into clear requirements.</p>
           </a>
           <template>
             <code>/jellison:intent Export orders as CSV</code>
-            <p>Claude drafts the intent and asks you only about decisions it cannot settle itself. It creates and enters a worktree on <code>feat/&lt;slug&gt;</code>.</p>
-            <p>You review the draft in <code>docs/sdlc/&lt;slug&gt;/intent.md</code>. Once you approve it, Claude commits the file.</p>
+            <p>Should the CSV include every order or only those that match the current filters? Who should be able to export customer addresses?</p>
+            <p>Claude drafts the requirements from your request and the codebase. It asks questions like these only when a trade-off needs your judgment. It explains the options and recommends one. Once you approve the draft, Claude commits <code>intent.md</code>.</p>
           </template>
         </li>
         <li data-group="workflow">
@@ -123,32 +124,13 @@
             </svg>
             <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
             <h3>build</h3>
-            <p>Plan the work, implement it in small steps, and verify each criterion.</p>
+            <p>Build in small steps, verify each requirement, and fix review findings.</p>
           </a>
           <template>
             <code>/jellison:build</code>
             <p>Start in the feature worktree. Claude usually writes <code>plan.md</code> and sends it to fresh reviewers before coding. A small, localized edit can skip that step.</p>
-            <p>Subagents implement and test each part. Claude records evidence in <code>intent.md</code> and tracks review rounds in <code>review.md</code>. Run the same command to resume a paused build.</p>
-          </template>
-        </li>
-        <li data-group="workflow">
-          <a class="card" data-dialog="review" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/review/SKILL.md">
-            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
-              <path d="m27 30 6 6 4-4-6-6"/>
-              <path fill="var(--orange)" d="m29 34 6-6 10 10-6 6z"/>
-              <path d="m34 34 7 7"/>
-              <circle fill="var(--orange)" cx="19" cy="19" r="15"/>
-              <circle fill="var(--light)" cx="19" cy="19" r="11.5"/>
-              <path d="m15 16-3 3 3 3m8-6 3 3-3 3m-3-8-2 10"/>
-            </svg>
-            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
-            <h3>review</h3>
-            <p>Get one list of findings from independent, read‑only reviewers.</p>
-          </a>
-          <template>
-            <code>/jellison:review main...HEAD --min critical</code>
-            <p>Review a branch, a range, a pull or merge request, or uncommitted work. Claude runs a separate reviewer for each of eight topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
-            <p>Intent comes from <code>intent.md</code> first, then a PR or MR description found with your available tools (asking you if it cannot find one), then commit messages. Claude treats PR or MR descriptions as author claims checked against the code, merges duplicates, and keeps the highest severity. Omit <code>--min</code> to include nice-to-haves and nits.</p>
+            <p>Subagents implement and test each part. Claude records the results in <code>intent.md</code> and runs <code>review</code> on the whole branch. It fixes the findings and tracks each round in <code>review.md</code>.</p>
+            <p>The second round checks the fixes for nice-to-haves and critical issues. Later rounds focus on critical issues. Run the same command to resume a paused build.</p>
           </template>
         </li>
         <li data-group="workflow">
@@ -169,7 +151,28 @@
             <p>Use <code>/jellison:land pr main</code> to push and open a pull or merge request instead. You can also land a branch you built outside this workflow.</p>
           </template>
         </li>
-        <li data-group="utilities">
+        <li data-group="standalone">
+          <a class="card" data-dialog="review" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/review/SKILL.md">
+            <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
+              <path d="m27 30 6 6 4-4-6-6"/>
+              <path fill="var(--orange)" d="m29 34 6-6 10 10-6 6z"/>
+              <path d="m34 34 7 7"/>
+              <circle fill="var(--orange)" cx="19" cy="19" r="15"/>
+              <circle fill="var(--light)" cx="19" cy="19" r="11.5"/>
+              <path d="m15 16-3 3 3 3m8-6 3 3-3 3m-3-8-2 10"/>
+            </svg>
+            <svg class="icon" aria-hidden="true"><use href="#out"/></svg>
+            <h3>review</h3>
+            <p>Get an independent review of an existing branch, pull request, or local change.</p>
+          </a>
+          <template>
+            <code>/jellison:review main...HEAD --min critical</code>
+            <p>Run <code>review</code> on its own. You don’t need an intent file or a prior build. Pass a branch, commit range, pull request, or merge request. With no target, Claude reviews uncommitted work if you have any. Otherwise it reviews the current branch.</p>
+            <p>Claude runs a separate read-only reviewer for each of eight topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
+            <p>Reviewers look for context in <code>intent.md</code>, the pull or merge request description, or commit messages, in that order. They check the author’s claims against the code. Claude merges duplicate findings and keeps the highest severity. Omit <code>--min</code> to include nice-to-haves and nits.</p>
+          </template>
+        </li>
+        <li data-group="standalone">
           <a class="card" data-dialog="afk" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/afk/SKILL.md">
             <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
               <path d="M14 13c-5-4 5-5 0-9m8 9c-5-4 5-5 0-9m8 9c-5-4 5-5 0-9"/>
@@ -187,7 +190,7 @@
             <p>When you return, the report covers completed work, decisions, what needs your attention, and anything that failed.</p>
           </template>
         </li>
-        <li data-group="utilities">
+        <li data-group="standalone">
           <a class="card" data-dialog="handoff" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/handoff/SKILL.md">
             <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
               <path fill="var(--orange)" d="M5 11h25V4l13 11-13 11v-7H5z"/>
@@ -204,7 +207,7 @@
             <p>Copy the file somewhere durable if the next session will start later.</p>
           </template>
         </li>
-        <li data-group="utilities">
+        <li data-group="standalone">
           <a class="card" data-dialog="voice" href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/voice/SKILL.md">
             <svg class="drawing" aria-hidden="true" viewBox="0 0 48 48">
               <path fill="var(--orange)" d="M15 8h6v32h-6zM27 14h6v20h-6z"/>
@@ -225,22 +228,15 @@
 
     <section class="wrap" id="workflow" aria-labelledby="workflow-title">
       <h2 id="workflow-title">The workflow</h2>
-      <p class="intro">You approve the intent and choose when to land. During the build, Claude calls <code>review</code> and fixes what the reviewers find.</p>
+      <p class="intro">The workflow has three steps. <code>build</code> runs <code>review</code> automatically. You can also run <code>review</code> on its own, even on a teammate’s pull request.</p>
       <ol class="flow">
         <li>
           <div class="track"><h3>intent</h3></div>
-          <p>Claude opens a worktree on <code>feat/&lt;slug&gt;</code>. You agree on what counts as done, then Claude commits <code>intent.md</code>.</p>
+          <p>You and Claude work through who needs the change, how it should behave, and which edge cases matter. Claude opens a new worktree and records the requirements in <code>intent.md</code>.</p>
         </li>
         <li>
-          <div class="track">
-            <h3>build</h3>
-            <svg width="62" height="30" viewBox="0 0 62 30" aria-hidden="true">
-              <path d="M1 11Q1 6 6 6h53m-5-5 5 5-5 5M61 19q0 5-5 5H3m5-5-5 5 5 5"/>
-            </svg>
-            <h3>review</h3>
-          </div>
-          <p>Claude usually gets <code>plan.md</code> reviewed first. As it builds, it records evidence for each criterion and tracks the review in <code>review.md</code>.</p>
-          <p>Round one covers the whole branch. Later rounds check the fixes, first for nice-to-haves and critical issues, then for critical issues alone. A clean round ends the loop.</p>
+          <div class="track"><h3>build</h3></div>
+          <p>Claude plans the work, implements it in small steps, and records how it verified each requirement. Independent reviewers check the branch. Claude fixes what they find and sends the fixes back for review.</p>
         </li>
         <li>
           <div class="track"><h3>land</h3></div>
@@ -250,7 +246,7 @@
       <p class="note">The feature’s notes live in <code>docs/sdlc/&lt;slug&gt;/</code> in its worktree. Claude leaves them out of the final commit.</p>
     </section>
 
-    <section class="wrap" id="hooks" aria-labelledby="hooks-title">
+    <section class="wrap split" id="hooks" aria-labelledby="hooks-title">
       <div>
         <h2 id="hooks-title">How it works</h2>
         <p class="intro">When you run a command, Claude reads the skill’s <a href="https://github.com/jellison/skills/blob/main/plugins/claude/skills/build/SKILL.md"><code>SKILL.md</code></a>. During <code>build</code>, those instructions guide Claude through writing code, running tests, and fixing review findings.</p>
@@ -269,6 +265,21 @@
         <dd>An active build needs evidence for each criterion, a clean worktree, changes outside <code>docs/sdlc</code>, and a passing review that covers the current code. <code>Stop</code> checks once background tasks finish. Claude can pause by recording a blocked status and a reason in <code>review.md</code>.</dd>
         <dt><a href="https://github.com/jellison/skills/blob/main/plugins/claude/hooks/voice.sh">When you send a prompt <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
         <dd>Your chosen voice carries over to each prompt. <code>UserPromptSubmit</code> handles <code>/jellison:voice</code> and adds the persona while it’s on.</dd>
+      </dl>
+    </section>
+
+    <section class="wrap split" id="compare" aria-labelledby="compare-title">
+      <div>
+        <h2 id="compare-title">Skills vs. other toolkits</h2>
+        <p class="intro">All three work with existing projects. What do you want to keep after the change ships?</p>
+        <p>Install <strong>jellison/skills</strong> once. You can review a commit range in any Git repository without adding project files.</p>
+        <p>To start a build, the plugin needs to identify the default branch. Claude follows your project’s conventions and runs its checks. When you land, the working notes stay out of the final commit. There’s no shared spec directory to maintain.</p>
+      </div>
+      <dl>
+        <dt><a href="https://openspec.dev/docs/quickstart">OpenSpec <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
+        <dd>Choose OpenSpec if you want a shared record of how the system behaves. By default, OpenSpec keeps specs in <code>openspec/specs/</code>. Archiving a change updates the specs and saves the proposal and tasks.</dd>
+        <dt><a href="https://github.github.io/spec-kit/how-to/existing-projects.html">GitHub Spec Kit <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></dt>
+        <dd>Choose Spec Kit if you want a project constitution to guide each feature. It adds <code>.specify/</code> to your project and helps you write a spec, plan, and task list for each feature.</dd>
       </dl>
     </section>
   </main>

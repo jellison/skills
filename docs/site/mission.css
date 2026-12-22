@@ -125,13 +125,13 @@ html[data-style="mission"] {
     border-radius: .34rem;
     stroke-width: 1.75;
   }
-  [data-group="utilities"] .drawing { --orange: var(--ice); }
+  [data-group="standalone"] .drawing { --orange: var(--ice); }
   .card h3 { font: 500 1.34rem/1.3 var(--mono); color: var(--ink); margin: 0 0 .25rem; }
   .card h3::before { content: ""; display: inline-block; width: .18em; height: .7em; transform: skew(-16deg); margin-right: .37em; background: var(--orange); }
-  [data-group="utilities"] h3::before { background: var(--ice); }
+  [data-group="standalone"] h3::before { background: var(--ice); }
   .card p { font-size: .98rem; }
   .card:hover { background: #182b40; border-color: var(--orange); }
-  [data-group="utilities"] .card:hover { border-color: var(--ice); }
+  [data-group="standalone"] .card:hover { border-color: var(--ice); }
   .intro { font-size: 1.13rem; }
   .track {
     border-radius: 4rem;
@@ -175,12 +175,13 @@ html[data-style="mission"] {
     .hero { grid-template-columns: 46% 54%; }
   }
   @media (min-width: 42.01rem) {
+    .cards li { grid-column: auto; }
     .cards:not(:has(li[hidden])) { grid-template-rows: repeat(12, 1fr); grid-auto-flow: column; }
-    .cards:not(:has(li[hidden])) li[data-group="workflow"] { grid-row: span 3; }
-    .cards:not(:has(li[hidden])) li[data-group="utilities"] { grid-row: span 4; }
-    .cards:has(li[hidden]) li:last-child:not([hidden]) { grid-column: 1 / -1; }
+    .cards:not(:has(li[hidden])) li[data-group="workflow"] { grid-row: span 4; }
+    .cards:not(:has(li[hidden])) li[data-group="standalone"] { grid-row: span 3; }
+    .cards li[data-group="workflow"]:has(+ li[hidden]) { grid-column: 1 / -1; }
   }
-  @media (min-width: 55.01rem) and (max-width: 74rem) {
+  @media (min-width: 60.01rem) and (max-width: 74rem) {
     nav, .sections { gap: 1rem; }
   }
   @media (max-width: 66rem) {

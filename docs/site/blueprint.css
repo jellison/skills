@@ -99,7 +99,6 @@ html[data-style="blueprint"] {
   .card:hover { border-color: var(--orange); }
 
   .track {
-    gap: .65rem;
     padding: .6rem;
     background: var(--paper);
     border: 1px dashed var(--rule);
@@ -140,21 +139,15 @@ html[data-style="blueprint"] {
   dialog::backdrop { background: rgb(2 14 33 / 78%); }
   dialog h2 { font: 500 clamp(1.6rem, 5vw, 2.4rem)/1.08 var(--mono); text-transform: none; }
 
-  @media (min-width: 66.01rem) {
-    .cards { grid-template-columns: repeat(12, 1fr); }
-    .cards li { grid-column: span 3; }
-    .cards li[data-group="utilities"] { grid-column: span 4; }
-  }
   @media (min-width: 51.01rem) {
     .hero { grid-template-columns: 47% 53%; }
   }
-  @media (min-width: 55.01rem) and (max-width: 73rem) {
+  @media (min-width: 60.01rem) and (max-width: 73rem) {
     nav, .sections { gap: 1.1rem; }
     .brand { font-size: 1.12rem; }
   }
   @media (max-width: 66rem) {
     nav { font-size: .83rem; }
-    .sections { gap: 1rem; }
     .actions { gap: .75rem; }
     .actions a { padding-inline: .9rem; font-size: .82rem; }
   }
@@ -185,6 +178,7 @@ html[data-style="blueprint"] {
     .brand { font-size: .95rem; }
   }
   @media (max-width: 23rem) {
+    .sections { font-size: .76rem; }
     .filters button { font-size: .74rem; padding-inline: .42rem; }
     .style-picker span { padding-inline: 2rem .9rem; }
     .style-picker::after { display: none; }

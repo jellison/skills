@@ -126,7 +126,7 @@ html[data-style="terminal"] {
     position: relative;
     padding: 1.7rem 2rem 1.7rem 3.5rem;
     display: grid;
-    grid-template-columns: 36% 1fr;
+    grid-template-columns: 20% 1fr;
     gap: 0 1.25rem;
   }
   .flow li::before {
@@ -158,13 +158,11 @@ html[data-style="terminal"] {
     justify-content: start;
     min-height: auto;
     height: fit-content;
-    gap: .6rem;
     color: var(--mint);
     background: transparent;
     margin-bottom: 0;
   }
   .track h3 { font-size: 1.15rem; }
-  .track svg { width: 2.6rem; height: 1.35rem; }
   .flow li + li .track::before, .flow li + li .track::after { display: none; }
 
   code, .source:hover { color: var(--mint); }

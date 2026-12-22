@@ -62,7 +62,7 @@ html[data-style="swiss"] {
   .cards { display: block; }
   .cards li { counter-increment: skill; }
   .cards li:not([hidden]) + li { border-top: 1px solid; }
-  .cards li:nth-child(5) { counter-set: skill 5; }
+  .cards li:nth-child(4) { counter-set: skill 4; }
   .card {
     display: grid;
     grid-template-columns: 10% 32% 1fr 10%;
@@ -91,16 +91,15 @@ html[data-style="swiss"] {
   .flow { --gap: 4vw; }
   .flow li { border-top: 2px solid white; padding-top: 1rem; counter-increment: stage; }
   .flow li + li .track::before, .flow li + li .track::after { display: none; }
-  .track { justify-content: start; gap: .75rem; min-height: auto; margin-bottom: 1.3rem; background: none; }
+  .track { justify-content: start; min-height: auto; margin-bottom: 1.3rem; background: none; }
   .track h3 { font: 700 clamp(1.8rem, 2.8vw, 2.75rem)/1 var(--sans); }
-  .track svg { width: 2.5rem; stroke: white; stroke-width: 3; }
   .flow li::before { content: counter(stage, decimal-leading-zero); display: block; margin-bottom: 2rem; font-weight: bold; }
   .flow p { font-size: 1.1rem; }
   .note { border: none; border-top: 1px solid; padding: 1rem 0 0; }
   #hooks { padding-top: var(--space); border-top: 0; }
-  #hooks .intro { margin-bottom: 1.25em; }
-  #hooks a { color: var(--blue); }
-  #hooks a:hover, .source:hover { color: var(--ink); text-decoration: underline; }
+  .split .intro { margin-bottom: 1.25em; }
+  .split a { color: var(--blue); }
+  .split a:hover, .source:hover { color: var(--ink); text-decoration: underline; }
   pre { border: none; background: var(--ink); color: white; }
   dt { font-size: 1.65rem; letter-spacing: -.05em; }
   dd { font-size: 1.1rem; }
