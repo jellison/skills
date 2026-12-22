@@ -1,6 +1,6 @@
 {
   "intent": {
-    "worktree_create": "Create the worktree on `feat/<slug>` from `<default-branch>` the usual way. Run the interview from the current session and direct file edits and git commands to the new worktree by absolute path.",
+    "worktree_create": "Create the worktree on `feat/<slug>` from `<default-branch>` the usual way. Keep working from the current session and direct file edits and git commands to the new worktree by absolute path.",
     "post_approval": "Give the owner the exact `/cd <absolute-worktree>` command to enter the worktree in this session, or `codex -C <absolute-worktree>` to start a new session there. They can then invoke `$jellison:build`."
   },
   "build": {

@@ -293,7 +293,7 @@ session_guidance() {
   text=$(cat <<'GUIDANCE'
 ## How features move (jellison plugin)
 
-- `{{skill_prefix}}intent` interviews the owner and writes `docs/sdlc/<slug>/intent.md` in the feature's own worktree on branch `feat/<slug>`. {{worktree_entry}} Commit the intent once the owner approves it.
+- `{{skill_prefix}}intent` works out the intent with the owner and writes `docs/sdlc/<slug>/intent.md` in the feature's own worktree on branch `feat/<slug>`. {{worktree_entry}} Commit the intent once the owner approves it.
 - `{{skill_prefix}}build` runs the implement-review loop where the session is; the hooks take the feature from there, so don't `cd` away while building. The build first sets `status: building` in the feature's `review.md`, and while a build is in progress (that status) a hook holds the session until every acceptance criterion is checked off with `(verified: ...)`, the worktree is clean, the branch changes something outside `docs/sdlc`, and a passing review covers the current code. The build sets `status: done` when the gate passes.
 - `{{skill_prefix}}land <branch>` or `{{skill_prefix}}land pr [base]` squashes the feature to one commit without `docs/sdlc` and fast-forwards the branch or opens a pull request. Invoke it only when the owner explicitly asks to land, by command or in conversation.
 

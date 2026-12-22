@@ -1,6 +1,6 @@
 {
   "intent": {
-    "worktree_create": "Create the worktree on `feat/<slug>` from `<default-branch>` with `git worktree add -b feat/<slug> <worktree-path> <default-branch>`. Run the interview from the current session and direct file edits and `git -C <worktree-path>` commands to the new worktree by absolute path.",
+    "worktree_create": "Create the worktree on `feat/<slug>` from `<default-branch>` with `git worktree add -b feat/<slug> <worktree-path> <default-branch>`. Keep working from the current session and direct file edits and `git -C <worktree-path>` commands to the new worktree by absolute path.",
     "post_approval": "Give the owner the exact command to start an Antigravity session in the new worktree (`cd <absolute-worktree> && agy`) and invoke `/jellison:build` there."
   },
   "build": {

@@ -1,6 +1,6 @@
 {
   "intent": {
-    "description": "Use only when the owner asks to start the SDLC process for a change, plan, or decision, or says yes when you offer it. Do not start it on your own for an ordinary request. A relentless interview that resolves every open branch and ends in an approved intent.md",
+    "description": "Use only when the owner asks to start the SDLC process for a change, plan, or decision, or says yes when you offer it. Do not start it on your own for an ordinary request. Drafts the intent, asks the owner only what the draft cannot settle, and ends in an approved intent.md",
     "argument_hint": "[what to change or decide]",
     "codex_allow_implicit": true
   },
