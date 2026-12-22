@@ -1,5 +1,12 @@
 # Release notes
 
+## v0.6.0 (2026-12-22)
+
+- feat(build): accept direct requests and review findings
+- docs(site): explain agentic engineering and compare spec toolkits
+- feat(intent): draft first and ask only when the owner needs to decide
+- fix(review): require full Go guides on every review
+
 ## v0.5.1 (2026-12-15)
 
 - fix(land): state the outcome instead of the commands
