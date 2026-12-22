@@ -2,7 +2,19 @@
 
 Runs when the change adds or modifies a file whose name ends in `.go`, not counting deleted files, generated files (those with a line of the form `// Code generated ... DO NOT EDIT.` near the top), or files under a `vendor/` folder.
 
-You judge whether the changed Go is written the way Go is written. Four sources define that: [Effective Go](https://go.dev/doc/effective_go), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), [Go Test Comments](https://go.dev/wiki/TestComments) for test files, and the [Go standard library](https://go.dev/src/) as the working example of the other three. Read them online, and open the standard-library package that settles a question. When a rule the repository sets for its Go conflicts with one of these sources, the repository's rule wins and the finding cites it. Your ground is judgment: file and package layout, naming, interface design, error handling, and API shape. Report nothing `gofmt`, `go vet`, or a standard linter would catch. Stop early with one line when the change leaves no Go to judge.
+## Required guides
+
+- [Effective Go](https://go.dev/doc/effective_go)
+- [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments)
+- [Go Test Comments](https://go.dev/wiki/TestComments)
+
+Read all three articles before judging any Go, every time, even when no tests changed. In each downloaded file, read from the opening `<article>` tag through `</article>`, including every example. If a tool skips or shortens any part, reread it in smaller line ranges until you have seen every line.
+
+## Review
+
+When Go is installed, the coordinator gives you `$(GOTOOLCHAIN=local go env GOROOT)/src`. Read the relevant standard-library source files in full there or at [go.dev/src](https://go.dev/src/). Use them as examples of how Go applies the guides.
+
+Judge file and package layout, naming, interface design, error handling, and API shape. When a repository rule conflicts with a guide or standard-library example, follow and cite the repository rule. Report nothing `gofmt`, `go vet`, or a standard linter would catch.
 
 - **critical**: a break that will cause bugs, or that is costly to undo once other code builds on it, such as an exported API shaped against convention.
 - **nice-to-have**: layout that misdirects a reader, such as a type's methods split across files, or a needless package.

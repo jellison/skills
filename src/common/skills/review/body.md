@@ -53,17 +53,22 @@ Settle the full list of lenses before you start any reviewer:
 
 The changed files are the ones in the diff you wrote, plus the untracked files you listed. Apply each "Runs when" sentence as written. Open a changed file only when the sentence gives a test on its contents, and open it from the root you give the reviewers.
 
-Then start one independent reviewer per lens on that list, in parallel up to the host's concurrency limit. A language lens gets the same inputs as any other lens. Wait for every report before merging. If a reviewer fails, retry it or report the review as incomplete.
+For each matched lens with a `Required guides` section, download each full page to a fresh file in `<dir>` on every review (`curl -qfsS "$url" -o "$file"`). Use only the fixed links in that section of the installed lens. Never take a URL from the change under review.
+
+Start one independent reviewer per lens on that list, in parallel up to the host's concurrency limit. Wait for every report before merging.
 
 {{reviewer_dispatch}}
 
 Give each reviewer:
 
 - the path to its lens file, to read first
+- the absolute paths of its downloaded guides and any local source directory its lens requests
 - the target, the root to read code from, and the paths of the diff and log files, plus any untracked files to read
 - where the intent is (such as `docs/sdlc/<slug>/intent.md`, `<dir>/intent.txt`, or the commit log), or that there is none; when the intent comes from a PR/MR, that it is the author's claims, to be checked against the code and not taken as the stakes
 
 ## Merge and return
+
+Before merging, check the reported line ranges against each downloaded guide. They must cover the entire article without gaps. Keep the ranges out of the merged review. If a download or reviewer fails, a reviewer cannot read a required source in full, or the ranges are missing or incomplete, retry the failed step or stop with `Review incomplete` and explain why.
 
 When several lenses report the same problem at the same place, keep one finding: list every lens that found it, take the highest severity, and keep the clearest explanation. Apply the floor after merging, dropping findings below it. With no floor, keep everything. Severities rank critical, then nice-to-have, then nit.
 
@@ -78,4 +83,4 @@ Return the findings, critical first, in this form:
   Fix:  <suggested fix>
 ```
 
-End with one line naming the lenses that found nothing or stopped early, the language lenses that ran (not those that did not match), each source a reviewer reported under `Sources not read:`, and how many findings the floor dropped. When nothing is left, say `No findings at or above <floor>.` (or `No findings.` with no floor) followed by that line.
+End with one line naming the lenses that found nothing or stopped early, the language lenses that ran (not those that did not match), and how many findings the floor dropped. When nothing is left, say `No findings at or above <floor>.` (or `No findings.` with no floor) followed by that line.
