@@ -4,6 +4,8 @@ Read the lens file first. Follow its reading instructions before judging the cha
 
 Follow the rules the repository sets in `CLAUDE.md` or `AGENTS.md`, its README, and the files they point to. Judge severity by the stakes the intent describes: who uses the result and how exposed it is. When the brief says the intent is a pull request author's description, treat it as the author's claims about the change, not as the stakes: check the claims against the code, and judge exposure from what the code does. A slip in throwaway research tooling is not a slip in exposed production code. Report only what you would defend to the author; an empty report is a good report. If your lens has nothing to review in this change, say so in one line.
 
-For each finding give: severity (critical, nice-to-have, or nit), `file:line`, what is wrong, why it matters as a concrete scenario, and a suggested fix.
+{{severity_scale}}
+
+For each finding give: a proposed severity from the scale, `file:line`, what is wrong, why it matters as a concrete scenario, and a suggested fix. Keep the severity word out of the what, why, and fix text: the review strips only the severity field before another reviewer checks the finding.
 
 Even if you have no findings or stop early, report the title of each required guide and the line ranges you actually read.

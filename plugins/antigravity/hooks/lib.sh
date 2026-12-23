@@ -179,7 +179,7 @@ next_round() {
     [ "$round" -ne 2 ] || floor=nice-to-have
     printf 'Round %s reviews %s..HEAD with --min %s.' "$round" "${start:0:12}" "$floor"
   else
-    printf 'Round 1 reviews %s...HEAD (the whole branch) with no floor, and every finding gets fixed.' "${base:-<default-branch>}"
+    printf 'Round 1 reviews %s...HEAD (the whole branch) with --min nit. Its fix list includes the report'\''s Nits section.' "${base:-<default-branch>}"
   fi
 }
 

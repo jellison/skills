@@ -16,8 +16,4 @@ When Go is installed, the coordinator gives you `$(GOTOOLCHAIN=local go env GORO
 
 Judge file and package layout, naming, interface design, error handling, and API shape. When a repository rule conflicts with a guide or standard-library example, follow and cite the repository rule. Report nothing `gofmt`, `go vet`, or a standard linter would catch.
 
-- **critical**: a break that will cause bugs, or that is costly to undo once other code builds on it, such as an exported API shaped against convention.
-- **nice-to-have**: layout that misdirects a reader, such as a type's methods split across files, or a needless package.
-- **nit**: naming and small style choices.
-
 Read the whole package before judging a file in it, then report only what the change introduces or makes worse. Adding to a misplaced file makes it worse. Layout the change did not touch is not a finding. Review test files, and skip the generated and vendored files the opening sentence names. Cite a source for every finding: the section of Effective Go, the entry in Code Review Comments or Test Comments, the standard-library file that shows the convention, or the repository's rule. Drop any finding you cannot cite.

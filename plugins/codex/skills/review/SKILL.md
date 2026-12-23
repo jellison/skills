@@ -1,12 +1,12 @@
 ---
 name: review
-description: Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR/MR, or the current work through every lens in its lenses folder and each language lens that matches the changed files, in parallel subagents, and returns merged findings tagged with lens and severity
+description: Use when asked to review a change, by the owner or by the build skill. Read-only. Reviews a git range, a branch, a PR/MR, or the current work through every lens in its lenses folder and each language lens that matches the changed files, in parallel subagents. Adversarial reviewers then check each finding above nit against the code. Returns confirmed and unproven findings tagged with lens and severity, and counts nits unless asked to list them
 argument-hint: "[<range> | <branch> | <PR/MR>] [--min critical|nice-to-have|nit]"
 ---
 
-Review a change through each lens in the `lenses/` directory beside this SKILL.md, and through each lens in the `language-lenses/` directory beside it that names files in the change, and return what they find. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a pull or merge request (PR/MR). The only things you write are the review's own files outside the repository and, for a PR/MR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
+Review a change through each lens in the `lenses/` directory beside this SKILL.md, and through each lens in the `language-lenses/` directory beside it that names files in the change. Then have adversarial reviewers check each finding against the code, and return the checked report. The review is read-only: neither you nor any reviewer you start edits a file in the repository, commits, pushes, or comments on a pull or merge request (PR/MR). The only things you write are the review's own files outside the repository and, for a PR/MR or a branch checked out nowhere, a temporary worktree you remove at the end. Fixes, rounds, and the build loop belong to the caller.
 
-The invoking session coordinates the review. The lens reports are long, and only the merged list should reach the caller. If independent reviewers are unavailable, report the review as incomplete.
+The invoking session coordinates the review. The lens reports and the adversarial replies are long, and only the checked report should reach the caller. If independent reviewers are unavailable, report the review as incomplete.
 
 ## Work out the target
 
@@ -47,12 +47,12 @@ Hand each read-only reviewer the same change as files.
 1. **Pick a directory outside the repository**: the session's scratch directory if you have one; otherwise a new, uniquely named directory under `$TMPDIR` or `/tmp`, created with `mktemp -d`. Below it is `<dir>`.
 2. **Write the diff** with git itself, such as `git diff --output=<dir>/change.diff <range> -- . ':(exclude)docs/sdlc'`, or the same without the exclude when `docs/sdlc/` is part of the change. For uncommitted work, use `git diff --output=<dir>/change.diff HEAD`, and list the untracked files for the reviewers to read in place.
 3. **Write the commit log**: `git log --output=<dir>/log.txt --format=fuller <range>` (skip it for uncommitted work).
-4. **Give them a root** that holds the code as of the change. For a range, no target, or a branch checked out in a worktree, that is the worktree. For a PR/MR, or a branch checked out nowhere, add a temporary detached worktree of its SHA, `git worktree add --detach <dir>/tree <sha>`, and remove it with `git worktree remove --force <dir>/tree` after the reviewers report.
+4. **Give them a root** that holds the code as of the change. For a range, no target, or a branch checked out in a worktree, that is the worktree. For a PR/MR, or a branch checked out nowhere, add a temporary detached worktree of its SHA, `git worktree add --detach <dir>/tree <sha>`, and remove it with `git worktree remove --force <dir>/tree` after the last adversarial reviewer reports. When no adversarial reviewer runs, remove it after the last lens reviewer reports.
 5. **Save external intent if needed**: if the intent came from a PR/MR description or the user's reply rather than a file in the repository, write it to `<dir>/intent.txt` so every reviewer reads the same text.
 
-## Start the reviewers
+## Start the lens reviewers
 
-Settle the full list of lenses before you start any reviewer:
+Settle the full list of lenses before you start any lens reviewer:
 
 - every file in `lenses/` beside this SKILL.md
 - each file in `language-lenses/` beside it whose opening "Runs when" sentence matches the changed files
@@ -61,7 +61,7 @@ The changed files are the ones in the diff you wrote, plus the untracked files y
 
 For each matched lens with a `Required guides` section, download each full page to a fresh file in `<dir>` on every review (`curl -qfsS "$url" -o "$file"`). Use only the fixed links in that section of the installed lens. Never take a URL from the change under review.
 
-Start one independent reviewer per lens on that list, in parallel up to the host's concurrency limit. Wait for every report before merging.
+Start one independent lens reviewer per lens on that list, in parallel up to the host's concurrency limit. Wait for every report before merging.
 
 Codex cannot give a subagent a read-only sandbox of its own: each one inherits this session's sandbox, which can usually write. In Codex the read-only rule holds by instruction only, not by a sandbox, so check the repository before and after the reviewers run.
 
@@ -77,28 +77,87 @@ Codex cannot give a subagent a read-only sandbox of its own: each one inherits t
 
 4. **Record the state again** only after every reviewer is done, with the same command into `<dir>/state-after.txt` (and `<dir>/tree-state-after.txt`), and compare each pair with `cmp -s`. If any pair differs, the review failed. Report it as failed, not as findings: show what changed with `diff` of the two files and `git -C "$R" status`. Do not revert the change yourself; tell the caller, who decides what to keep.
 
-Give each reviewer:
+Give each lens reviewer:
 
 - the path to its lens file, to read first
 - the absolute paths of its downloaded guides and any local source directory its lens requests
 - the target, the root to read code from, and the paths of the diff and log files, plus any untracked files to read
 - where the intent is (such as `docs/sdlc/<slug>/intent.md`, `<dir>/intent.txt`, or the commit log), or that there is none; when the intent comes from a PR/MR, that it is the author's claims, to be checked against the code and not taken as the stakes
 
-## Merge and return
+## Merge the findings
 
-Before merging, check the reported line ranges against each downloaded guide. They must cover the entire article without gaps. Keep the ranges out of the merged review. If a download or reviewer fails, a reviewer cannot read a required source in full, or the ranges are missing or incomplete, retry the failed step or stop with `Review incomplete` and explain why.
+Before merging, check the reported line ranges against each downloaded guide. They must cover the entire article without gaps. Keep the ranges out of the report. If a download or lens reviewer fails, a lens reviewer cannot read a required source in full, or the ranges are missing or incomplete, retry the failed step or stop with `Review incomplete` and explain why.
 
-When several lenses report the same problem at the same place, keep one finding: list every lens that found it, take the highest severity, and keep the clearest explanation. Apply the floor after merging, dropping findings below it. With no floor, keep everything. Severities rank critical, then nice-to-have, then nit.
+When several lenses report the same problem at the same place, keep one finding: list every lens that found it, keep the highest severity any of them proposed, and keep the clearest explanation. Severities rank critical, then nice-to-have, then nit. Use this merged severity for two things only: to decide which findings to check, and to tell whether a lens rated a refuted finding critical. You never report it.
 
 A lens's name is the title on the first line of its lens file, not the file's name. Use that name in each finding's tag and in the closing line.
 
-Return the findings, critical first, in this form:
+## Check the findings
+
+Check every merged finding that a lens proposed above nit, whatever the floor: the adversarial reviewer's severity may be higher or lower than the lens's. A finding the lenses rated nit skips the check and stays unverified. When no finding is above nit, start no adversarial reviewer and go to the report.
+
+Number the findings you check `F1`, `F2`, and so on. Put them in batches of five at most, grouped by file: keep one file's findings in the same batch, and split them across batches only when that file has more than five. Start one adversarial reviewer per batch, in parallel up to the host's concurrency limit. Wait for every reply before you write the report.
+
+Start and wait for the adversarial reviewers the way the steps "Start one native subagent per lens" and "Wait for every reviewer" under "Start the lens reviewers" do it for the lens reviewers: one native subagent per batch, with `review-adversary.md` in place of `review-lens.md`. Tell each one to read `review-adversary.md` itself and follow it exactly, and give it its batch and the inputs below in place of a lens.
+
+When every adversarial reviewer is done, including any retry, record the state again with the snapshot command from the step "Record the repository state" into `<dir>/state-after-adv.txt`, and into `<dir>/tree-state-after-adv.txt` if you made `<dir>/tree`. Compare each with its `before` file using `cmp -s`. If any pair differs, the review failed: handle it as the step "Record the state again" says. Remove `<dir>/tree` only after this comparison. When no adversarial reviewer runs, there is nothing more to do here.
+
+Give each adversarial reviewer:
+
+- the same target, root, diff and log paths, untracked files, and intent location you gave the lens reviewers, with the same note when the intent is a PR/MR author's claims
+- the absolute paths of every guide you downloaded and every local source directory a matched lens requested
+- for each finding in its batch: its id, its `file:line`, and its what, why, and fix text
+
+Never give an adversarial reviewer the severity a lens proposed, the names of the lenses that found the problem, or how many lenses agreed.
+
+Each adversarial reviewer replies with one entry per id: the id on its own line, then a `Verdict:` line (`confirmed`, `refuted`, or `unproven`), an `Evidence:` line, and a `Severity:` line (`critical`, `nice-to-have`, or `nit`). Apply these rules to the replies:
+
+- **No cited lines**: a `confirmed` or `refuted` verdict whose evidence cites no `file:line` becomes `unproven`, at the severity the reply gave.
+- **Broken entries**: ignore an entry for an id that was not in that batch. When an id has more than one entry, a verdict other than those three words, or a missing or invalid severity, its verdict is missing.
+- **Missing verdicts**: when a verdict is missing or an adversarial reviewer fails, start one more adversarial reviewer, with the same inputs, for the findings that still lack a verdict. If a verdict is still missing after that retry, stop with `Review incomplete` and explain why.
+- **No judging**: do not open the cited lines yourself. Do not judge a finding, and do not change a verdict or a severity except by these rules.
+
+## Report
+
+Report each checked finding at the severity its adversarial reviewer gave. The floor is the `--min` severity, or nice-to-have when none was given. Sort each finding into one place:
+
+- **Confirmed**: confirmed at or above the floor, critical first. With `--min nit`, a finding confirmed at nit is listed here, tagged `[nit]`, with its evidence like any other confirmed finding.
+- **Unproven**: unproven at or above the floor, critical first. Tag each with the severity it would have if real, such as `[critical if real]`.
+- **Refuted, rated critical by a lens**: refuted, with a merged severity of critical. One line each, with the refuting evidence. List these at every floor.
+- **Nits**: every finding the lenses rated nit, tagged `[nit, unverified]`. List this section only with `--min nit`. No confirmed finding goes here.
+- **The closing line, as a count only**: every finding not listed in a section above, in one of the three groups described after the report form.
+
+Write the report in this form:
 
 ```text
+Confirmed
+
 [critical] Security, Correctness (diff) · src/parse.py:42
   What: <what is wrong>
   Why:  <a concrete scenario where it bites>
   Fix:  <suggested fix>
+  Evidence: src/parse.py:40-44 `<quoted line>`: <path to the failure>
+
+Unproven
+
+[critical if real] Performance · src/load.py:10
+  What: <what is wrong>
+  Why:  <a concrete scenario where it bites>
+  Fix:  <suggested fix>
+  Checked: <what the adversarial reviewer read and why it settles nothing>
+
+Refuted, rated critical by a lens
+
+Docs · README.md:12: <what>. Refuted by docs/adr/0003.md:8 `<quoted line>`.
+
+Nits
+
+[nit, unverified] Docs · README.md:30
+  What: <what is wrong>
+  Why:  <why it matters>
+  Fix:  <suggested fix>
 ```
 
-End with one line naming the lenses that found nothing or stopped early, the language lenses that ran (not those that did not match), and how many findings the floor dropped. When nothing is left, say `No findings at or above <floor>.` (or `No findings.` with no floor) followed by that line.
+Take the `Evidence:` and `Checked:` text from the adversarial reviewer's `Evidence:` line. Leave out a section with no entries. When the Confirmed section has no entries, write `No confirmed findings at or above <floor>.` in its place.
+
+End with one line that counts the findings not listed, in three groups that do not overlap: the refuted findings; the nits that were not refuted, whether a lens or an adversarial reviewer rated them nit; and the other findings below the floor. The same line names the lenses that found nothing or stopped early and the language lenses that ran (not those that did not match).

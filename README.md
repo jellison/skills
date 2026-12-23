@@ -45,10 +45,28 @@ Use `/jellison:<skill>` in Claude Code and Antigravity, and `$jellison:<skill>` 
 | `intent [change]` | You, or the agent once you agree | Drafts the intent with its acceptance criteria, asks you only at real forks, and gets your approval. |
 | `build [request]` | You or the agent | Plans, implements, verifies, and reviews a request or a committed intent. With no argument, it starts or resumes the build in this checkout. |
 | `land <branch>` or `land pr [base]` | You, or the agent when you ask it to land | Lands the current branch locally or opens a pull or merge request. |
-| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull or merge request, or uncommitted work. Independent read-only reviewers cover each lens, and a language lens, such as the Go Expert, joins when the change has files in its language. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. You get one merged list rated critical, nice-to-have, or nit. |
+| `review [target] [--min severity]` | You or the agent | Reviews a range, branch, pull or merge request, or uncommitted work. Independent read-only reviewers cover each lens, and a language lens, such as the Go Expert, joins when the change has files in its language. In Codex, read-only is by instruction, and the review fails if the repository changed while reviewers ran. Adversarial reviewers then check each finding above nit against the code, and you get the confirmed and unproven ones, with nits as a count. |
 | `afk [task]` | You | Keeps working while you are away and reports decisions when it finishes. Leaves landing to you. |
 | `handoff [next focus]` | You | Writes a handoff to a unique file in `/tmp` for another session. |
 | `voice [<voice> \| off]` | You | Sets, lists, or turns off a persona for chat replies, in Claude Code and Codex only. |
+
+A lens finding is a claim until someone checks it. After the lenses report, `review` sends every finding a lens rated above nit to an adversarial reviewer. That reviewer reads the code itself and is not told the severity the lens gave. For each finding it returns its own severity and one of three verdicts, with the lines it read:
+
+- **Confirmed**: it found the problem itself and traced the cited lines to the failure.
+- **Refuted**: it cited the lines that make the finding wrong.
+- **Unproven**: it could do neither.
+
+The report lists confirmed findings first, with their evidence, at the adversarial reviewer's severity. A finding is reported as critical only when an adversarial reviewer confirmed it. Unproven findings get their own section, each tagged with the severity it would have if real. Refuted findings are dropped, except that each one a lens rated critical gets one line with the refuting evidence, so a wrong refutation stays visible. On Claude Code, the adversarial reviewer is the `review-adversary` agent, which can read files and nothing else.
+
+Every reviewer rates on one scale, by what happens if the change ships as is, at the stakes the intent describes:
+
+- **critical**: shipping does harm the stakes make real, such as wrong behavior in a case that will happen, lost or exposed data, or an outcome of the intent not met. Fix before landing.
+- **nice-to-have**: the change works and is safe, but the problem costs something later. Safe to defer.
+- **nit**: wording, taste, and polish. Nothing follows from leaving it.
+
+The exact wording of each level is in [src/common/severity-scale.md](src/common/severity-scale.md).
+
+The default floor is nice-to-have, so nits appear only as a count in the closing line. Pass `--min nit` to list them in full. A nit that no adversarial reviewer checked is marked unverified.
 
 To judge severity, `review` resolves the change's intent in order:
 
@@ -74,7 +92,7 @@ The agent stays on your branch. If you're on the default branch, it creates a ne
 
 **Or start with `intent`.** The agent drafts the requirements and asks you only about decisions it cannot settle itself. It creates a worktree for the feature on branch `feat/<slug>` and commits `docs/sdlc/<slug>/intent.md` there once you approve. Run `build` without arguments in that worktree. Claude Code enters it for you. In Codex CLI, use `/cd <absolute-worktree>` or start `codex -C <absolute-worktree>`. In Antigravity, start a fresh session there (`cd <absolute-worktree> && agy`).
 
-**Build and review.** The agent explores the codebase, writes `plan.md` beside the intent, and gets an independent review of the plan before coding. Direct requests always get this step. With an approved intent, trivial, localized changes can skip it. The agent implements the change in slices and checks off each criterion with evidence. The first review covers the whole branch against the default branch, including work that predates your request. The agent fixes every finding in that round. Later rounds review the fixes at a rising severity floor until a round comes back clean. To resume a paused build, run `build` without arguments in the same checkout.
+**Build and review.** The agent explores the codebase, writes `plan.md` beside the intent, and gets an independent review of the plan before coding. Direct requests always get this step. With an approved intent, trivial, localized changes can skip it. The agent implements the change in slices and checks off each criterion with evidence. The first review covers the whole branch against the default branch, including work that predates your request, and lists nits in full. The agent fixes every confirmed finding and every nit in that round. Later rounds review the fixes at a rising severity floor until a round returns nothing to fix. Unproven findings do not hold the loop open: the agent records them in `review.md` and lists them for you when the build finishes. To resume a paused build, run `build` without arguments in the same checkout.
 
 **Land the branch.** When you ask, the agent rebases the feature, runs the repository’s checks, and squashes the work to one commit, dropping the feature’s `docs/sdlc` files. A local land fast-forwards the target branch. A PR land pushes the feature and opens a pull or merge request.
 
@@ -119,7 +137,7 @@ make check
 
 `make check` verifies that generated bundles match `src/` and runs the Claude Code, Codex, Antigravity, voice, and release script checks. Run `make version` to print the current version, or `make help` to list all targets.
 
-To add a lens for another language, add a file to `src/common/language-lenses/`, then run `make build` and `make check` as for any change under `src/`. The file opens with a title, which is the lens's name in review findings, and then a sentence starting "Runs when" that says which changed files start the lens. The build fails without that sentence.
+To add a lens for another language, add a file to `src/common/language-lenses/`, then run `make build` and `make check` as for any change under `src/`. The file opens with a title, which is the lens's name in review findings, and then a sentence starting "Runs when" that says which changed files start the lens. The build fails without that sentence. The severity levels are defined once, in `src/common/severity-scale.md`, and the build fails when a lens defines a level itself.
 
 ### Releasing
 

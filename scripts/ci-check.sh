@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Structural checks for the Claude Code plugin, runnable in CI without an API
 # key: generated bundles match src/, the manifests validate, the plugin loads
-# cleanly, its inventory lists every skill, the agent, and the hook events,
+# cleanly, its inventory lists every skill, the agents, and the hook events,
 # every hook script it names exists and is executable, and the session-start
 # hook runs.
 #
@@ -57,7 +57,7 @@ else
   pass "$plugin loads without errors ($(jq -r .id <<<"$entry"))"
 fi
 
-# 3. The inventory lists every skill, the agent, and each hook event.
+# 3. The inventory lists every skill, each agent, and each hook event.
 claude --plugin-dir "$plugin_dir" plugin details "$plugin" >"$tmp/details.txt" 2>&1 || true
 inventory_has() { # <section> <name>
   grep -E "^[[:space:]]*$1 \([0-9]+\)" "$tmp/details.txt" | grep -qw -- "$2"

@@ -74,6 +74,14 @@ def check(tmp):
     assert "spawn_agent" in review_skill and "state-after.txt" in review_skill
     assert "codex exec" not in review_skill
     assert "read `review-lens.md` itself" in review_skill
+    assert (installed / "skills/review/review-adversary.md").is_file()
+    for name in ("review-adversary.md", "state-after-adv.txt", "tree-state-after-adv.txt"):
+        assert name in review_skill, name
+    # The adversarial step points back at lens steps by their bold labels, so
+    # each label it quotes must still start one of those steps.
+    for label in ("Record the repository state", "Start one native subagent per lens",
+                  "Wait for every reviewer", "Record the state again"):
+        assert f'"{label}"' in review_skill and f"**{label}" in review_skill, label
     # An event can run several commands, so keep them all and pick each by its
     # script's name.
     commands = {}

@@ -29,7 +29,7 @@ Commit just the note if it changed. Before starting the loop, confirm that the n
 
 ## Start the loop
 
-Create or update `review.md` beside `intent.md` with `status: building` and an empty `blocked-reason`. Remove any previous `codex-session` or `agy-session` field from the front matter. For new work, reset `round` to 1 and clear `round-start` and `reviewed`. On resume, preserve the round and review history. Commit the update. A new file starts like this:
+Create or update `review.md` beside `intent.md` with `status: building` and an empty `blocked-reason`. Remove any previous `codex-session` or `agy-session` field from the front matter. For new work, reset `round` to 1, clear `round-start` and `reviewed`, and remove any `## Unproven` section. On resume, preserve the round and review history. Commit the update. A new file starts like this:
 
 ```markdown
 ---
@@ -80,18 +80,19 @@ Revise `plan.md` once for substantive findings, commit it, and move straight int
    When an implementer reports a mismatch, update and commit `plan.md` before continuing. You and sequential implementers may commit your own work to the feature branch as you go, without asking the owner. Parallel implementers run only isolated checks, leaving shared builds, codegen, and git commits to you after the batch finishes.
 2. **Verify** each criterion, then check it off with its evidence.
 3. **Review** in rounds. Before each round, take its range and floor from `round` and `round-start` in `review.md`:
-   - **Round 1** reviews the whole branch, `<base>...HEAD` where `<base>` is the default branch, with no floor. Fix every finding.
+   - **Round 1** reviews the whole branch, `<base>...HEAD` where `<base>` is the default branch, with `--min nit`.
    - **Round 2** reviews `<round-start>..HEAD` with `--min nice-to-have`.
    - **Round 3 and later** review `<round-start>..HEAD` with `--min critical`.
 
-   The loop ends when a round returns nothing at or above its floor. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. Follow the review skill’s dispatch instructions and use its merged findings. If a review fails or is incomplete, leave `round` and `reviewed` unchanged. Retry the same round once the problem is resolved. If the host runs the review in the background, the findings arrive after the skill call returns: wait for them before you start fixers, and change no code meanwhile. Start fixer subagents for what it returns; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
-   - After a round with findings at or above its floor, set `round` to the next number and `round-start` to the HEAD that round reviewed.
-   - When a round returns nothing at or above its floor, set `reviewed` to the HEAD it reviewed, set `round` back to 1, clear `round-start`, and commit.
+   Each round has a fix list: the confirmed findings at or above the round's floor, plus, in round 1, every finding in the report's Nits section. Unproven and refuted findings are never on the fix list, at any severity. A round passes when its fix list is empty. The loop ends when a round passes. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. Follow the review skill’s dispatch instructions and use its report. If a review fails or is incomplete, leave `round` and `reviewed` unchanged. Retry the same round once the problem is resolved. If the host runs the review in the background, the findings arrive after the skill call returns: wait for them before you start fixers, and change no code meanwhile. Start fixer subagents for the fix list; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
+   - Append the round's unproven findings at or above its floor to a `## Unproven` section below the front matter, as the report printed them. Add the section the first time there is a finding to record. Do not check for duplicates.
+   - After a round whose fix list is not empty, set `round` to the next number and `round-start` to the HEAD that round reviewed.
+   - When a round passes, set `reviewed` to the HEAD it reviewed, set `round` back to 1, clear `round-start`, and commit.
 
-   There is no round cap: the rising floor ends the loop. Commits that touch only `docs/sdlc` leave a review current. New implementation work, as opposed to fixes, starts over: set `round: 1` and clear `round-start` before committing it, and the next round is a new round 1 over the whole branch.
+   There is no round cap: the rising floor ends the loop. Commits that touch only `docs/sdlc` leave a review current. New implementation work, as opposed to fixes, starts over: before committing it, set `round: 1`, clear `round-start`, and remove the `## Unproven` section. The next round is a new round 1 over the whole branch.
 
 A criterion marked `(owner checks)` gets its evidence from what you prepared for the owner to check, such as `(verified: ready for the owner to open X and confirm Y)`.
 
 When the owner asks to pause, unrelated edits prevent a clean finish, or only the owner can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. Invoking `jellison:build` again in this worktree resumes it.
 
-When the build gate passes, set `status: done` in `review.md` and commit it. For an existing pull or merge request, report the local fixes and verification. Otherwise tell the owner the feature is ready for the `jellison:land` skill. Mention any judgment call that bends the intent.
+When the build gate passes, set `status: done` in `review.md` and commit it. For an existing pull or merge request, report the local fixes and verification. Otherwise tell the owner the feature is ready for the `jellison:land` skill. In both cases, list the findings in the `## Unproven` section of `review.md`, or say there were none. Mention any judgment call that bends the intent.

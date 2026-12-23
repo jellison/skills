@@ -13,7 +13,8 @@
   },
   "review": {
     "isolation_note": "The invoking session coordinates the review.",
-    "reviewer_dispatch": "Use `jellison:review-lens` subagents so each lens reads code in its own context. Each already carries the reviewer brief and can read files and fetch web pages, and nothing else. Claude Code may start them in the background and send you each report as it finishes. While reports are still owed, end each turn with one line that says how many, and give no findings yet. Never write a reviewer's report or its completion notice yourself: merge only what the reviewers send, and return findings only when the last report is in."
+    "reviewer_dispatch": "Use `jellison:review-lens` subagents so each lens reads code in its own context. Each already carries the reviewer brief and can read files and fetch web pages, and nothing else. Claude Code may start them in the background and send you each report as it finishes. While reports are still owed, end each turn with one line that says how many, and give no findings yet. Never write a reviewer's report or its completion notice yourself: merge only what the reviewers send, and start the merge only when the last lens report is in.",
+    "adversary_dispatch": "Use `jellison:review-adversary` subagents so each batch is checked in its own context. Each already carries the adversarial reviewer brief and can read files, and nothing else. Claude Code may start them in the background and send you each reply as it finishes. While replies are still owed, end each turn with one line that says how many, and give no report yet. Never write a verdict or a completion notice yourself: use only the verdicts the adversarial reviewers send, and assemble the report only when the last verdict is in."
   },
   "voice": {
     "missing_note": "Then name the likely causes: the command was not typed in full as `/jellison:voice` at the start of the prompt, the plugin's hooks are off, or `jq` is not installed."

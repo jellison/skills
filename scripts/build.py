@@ -25,6 +25,26 @@ TARGET_NAMES = ("claude", "codex", "antigravity")
 
 SLOT_RE = re.compile(r"\{\{([a-z0-9_]+)\}\}")
 
+# Subagent briefs the review skill starts. Each becomes a Claude agent file and a
+# brief beside the review skill for the other hosts.
+AGENTS = (
+    {
+        "name": "review-lens",
+        "brief": "review-lens-body.md",
+        "description": "Read-only reviewer that judges one change through one lens file. "
+        "Started by the jellison review skill, one per lens, in parallel",
+        "tools": "Read, Grep, Glob, WebFetch",
+    },
+    {
+        "name": "review-adversary",
+        "brief": "review-adversary-body.md",
+        "description": "Read-only reviewer that checks a batch of review findings against the code "
+        "and returns a verdict with cited lines for each. "
+        "Started by the jellison review skill after the lenses report",
+        "tools": "Read, Grep, Glob",
+    },
+)
+
 
 def yaml_scalar(value: str) -> str:
     """Quote a YAML scalar string when it starts with or contains YAML syntax."""
@@ -95,7 +115,16 @@ def copy_file(src: Path, dst: Path, executable: bool = False) -> None:
 def build_all(stage: Path) -> None:
     plugin_meta = json.loads((SRC / "plugin.json").read_text(encoding="utf-8"))
     skills_meta = json.loads((COMMON / "skills.json").read_text(encoding="utf-8"))
-    review_lens_body = (COMMON / "review-lens-body.md").read_text(encoding="utf-8")
+    # The briefs inline the one severity scale, so no lens or brief defines the levels itself.
+    severity_scale = (COMMON / "severity-scale.md").read_text(encoding="utf-8").rstrip("\n")
+    briefs = {
+        agent["name"]: render_body(
+            agent["name"],
+            (COMMON / agent["brief"]).read_text(encoding="utf-8"),
+            {agent["name"]: {"severity_scale": severity_scale}},
+        )
+        for agent in AGENTS
+    }
     lenses = sorted((COMMON / "lenses").glob("*.md"))
     if not lenses:
         raise RuntimeError("No review lenses found in src/common/lenses")
@@ -107,6 +136,14 @@ def build_all(stage: Path) -> None:
             raise RuntimeError(
                 f"Language lens {lens.relative_to(ROOT)} must open with a '# ' title "
                 "followed by a sentence that starts with 'Runs when'"
+            )
+    # Severity levels have one definition, so no lens may define its own.
+    level_bullet = re.compile(r"^- \*\*(critical|nice-to-have|nit)\*\*", re.MULTILINE)
+    for lens in lenses + language_lenses:
+        if level_bullet.search(lens.read_text(encoding="utf-8")):
+            raise RuntimeError(
+                f"Lens {lens.relative_to(ROOT)} defines a severity level. Remove the "
+                "level bullets: the levels are defined in src/common/severity-scale.md"
             )
 
     # Root marketplace manifests
@@ -158,16 +195,16 @@ def build_all(stage: Path) -> None:
         if target == "claude":
             write_json(out / ".claude-plugin" / "plugin.json", plugin_meta)
             copy_file(tdir / "hooks.json", out / "hooks" / "hooks.json")
-            agent_md = (
-                "---\n"
-                "name: review-lens\n"
-                "description: Read-only reviewer that judges one change through one lens file. "
-                "Started by the jellison review skill, one per lens, in parallel\n"
-                "tools: Read, Grep, Glob, WebFetch\n"
-                "---\n\n"
-                + review_lens_body
-            )
-            write_text(out / "agents" / "review-lens.md", agent_md)
+            for agent in AGENTS:
+                agent_md = (
+                    "---\n"
+                    f"name: {agent['name']}\n"
+                    f"description: {agent['description']}\n"
+                    f"tools: {agent['tools']}\n"
+                    "---\n\n"
+                    + briefs[agent["name"]]
+                )
+                write_text(out / "agents" / f"{agent['name']}.md", agent_md)
         elif target == "codex":
             codex_manifest = dict(plugin_meta, skills="./skills/", hooks="./hooks/codex.json")
             write_json(out / ".codex-plugin" / "plugin.json", codex_manifest)
@@ -205,7 +242,8 @@ def build_all(stage: Path) -> None:
                 for lens in language_lenses:
                     copy_file(lens, out / "skills" / "review" / "language-lenses" / lens.name)
                 if target in ("codex", "antigravity"):
-                    write_text(out / "skills" / "review" / "review-lens.md", review_lens_body)
+                    for name, brief in briefs.items():
+                        write_text(out / "skills" / "review" / f"{name}.md", brief)
 
 
 def managed_files(base: Path) -> dict[str, tuple[bytes, bool]]:

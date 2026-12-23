@@ -1,0 +1,3 @@
+- **critical**: shipping the change as is does harm that the stakes make real: wrong behavior in a case that will happen, lost or exposed data, access someone should not have, or an outcome or constraint of the intent not met. Fix before landing.
+- **nice-to-have**: the change works and is safe, but the problem costs something later: a likely future bug, a harder next change, or a reader misled without harm. Worth fixing, safe to defer.
+- **nit**: wording, taste, and polish. Nothing follows from leaving it.
