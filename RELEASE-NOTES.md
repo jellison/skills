@@ -1,5 +1,10 @@
 # Release notes
 
+## v0.7.0 (2026-12-26)
+
+- fix(review): keep the intent from lenses that judge without it
+- feat(review): check lens findings with an adversarial reviewer
+
 ## v0.6.0 (2026-12-22)
 
 - feat(build): accept direct requests and review findings
