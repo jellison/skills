@@ -171,9 +171,9 @@
             <code>/jellison:review main...HEAD --min critical</code>
             <p>Run <code>review</code> on its own. You don’t need an intent file or a prior build. Pass a branch, commit range, pull request, or merge request. With no target, Claude reviews uncommitted work if you have any. Otherwise it reviews the current branch.</p>
             <p>Claude runs a separate read-only reviewer for each of eight topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
-            <p>Reviewers look for context in <code>intent.md</code>, the pull or merge request description, or commit messages, in that order. They check the author’s claims against the code. Claude merges duplicate findings.</p>
-            <p>Then adversarial reviewers check each finding above nit against the code, without seeing the severity it was first given. Each returns a verdict with the lines it read: confirmed, refuted, or unproven. The report shows confirmed findings with their evidence and unproven ones in their own section. A finding is critical only when an adversarial reviewer confirmed it.</p>
-            <p>Every reviewer rates severity on one scale: what happens if the change ships as is, at the stakes in the intent. Nits appear as a count unless you pass <code>--min nit</code>.</p>
+            <p>Two reviewers, Correctness (intent) and Scope, compare the change with its intent. Claude takes the intent from <code>intent.md</code>, the pull or merge request description, or commit messages, in that order. The other reviewers judge the change without it. Claude merges duplicate findings.</p>
+            <p>Then adversarial reviewers check each finding above nit against the code, without seeing the severity it was first given. They get the intent too, and check a pull or merge request author’s claims against the code. Each returns a verdict with the lines it read: confirmed, refuted, or unproven. The report shows confirmed findings with their evidence and unproven ones in their own section. A finding is critical only when an adversarial reviewer confirmed it.</p>
+            <p>Every reviewer rates severity on one scale and uses its own judgment about how much a finding matters. Nits appear as a count unless you pass <code>--min nit</code>.</p>
           </template>
         </li>
         <li data-group="standalone">

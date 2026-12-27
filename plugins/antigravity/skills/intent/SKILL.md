@@ -41,8 +41,6 @@ Write `intent.md` and post it, or a faithful summary, for the owner's approval. 
 - [ ] <what done looks like, in terms the owner would recognize>
 ```
 
-The intent's Constraints must say who uses the result and how exposed it is, such as research tooling only its author runs, or a service on the public internet. The `jellison:review` skill sets the severity of its findings by those stakes. The repository usually shows them (its README, how it is published or deployed, whether it listens on a network or handles other people's data), and so does what the owner has already said. Ask when the evidence is missing or points both ways, or when this change alters the exposure, such as putting a local tool behind a network port. Don't settle a real doubt by guessing low: an understated stake hides findings in review.
-
 Acceptance criteria are checkboxes, one observable outcome each, with no test names. Mark one the owner must check in person with `(owner checks)`.
 
 When the owner approves, fold in any changes and commit just the intent on the feature branch, using the feature worktree as the git working directory. Stop there. Give the owner the exact command to start an Antigravity session in the new worktree (`cd <absolute-worktree> && agy`) and invoke `/jellison:build` there.

@@ -21,7 +21,7 @@ Keep the current branch for an existing change, including a pull request. On the
 
 On `feat/<slug>`, use `docs/sdlc/<slug>/intent.md`. On other branches, use the only `docs/sdlc/*/intent.md` here, or pick an unused slug if there is none. Stop if the choice is ambiguous, an existing intent has pending edits, or the feature has a plan or review but no intent.
 
-Record the request briefly in `intent.md` under `## Build request`. Include the owner's constraints, who uses the result, how exposed it is, and one unchecked `- [ ]` item per observable outcome. For review findings, check them against the code and describe the behavior each fix should produce. If the branch already has work, capture its original purpose from the changes and any available PR description so reviewers understand the whole branch.
+Record the request briefly in `intent.md` under `## Build request`. Include the owner's constraints and one unchecked `- [ ]` item per observable outcome. For review findings, check them against the code and describe the behavior each fix should produce. If the branch already has work, capture its original purpose from the changes and any available PR description so reviewers understand the whole branch.
 
 Keep existing scope and add only missing criteria. If a finding shows a checked criterion fails, reopen it and replace its stale evidence after the fix. Preserve all other evidence. Treat added or reopened work as new. Resume without duplicating the request only when the work is unchanged.
 

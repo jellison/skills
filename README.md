@@ -58,21 +58,21 @@ A lens finding is a claim until someone checks it. After the lenses report, `rev
 
 The report lists confirmed findings first, with their evidence, at the adversarial reviewer's severity. A finding is reported as critical only when an adversarial reviewer confirmed it. Unproven findings get their own section, each tagged with the severity it would have if real. Refuted findings are dropped, except that each one a lens rated critical gets one line with the refuting evidence, so a wrong refutation stays visible. On Claude Code, the adversarial reviewer is the `review-adversary` agent, which can read files and nothing else.
 
-Every reviewer rates on one scale, by what happens if the change ships as is, at the stakes the intent describes:
+Every reviewer rates on one scale and uses its own judgment about how much a finding matters:
 
-- **critical**: shipping does harm the stakes make real, such as wrong behavior in a case that will happen, lost or exposed data, or an outcome of the intent not met. Fix before landing.
-- **nice-to-have**: the change works and is safe, but the problem costs something later. Safe to defer.
-- **nit**: wording, taste, and polish. Nothing follows from leaving it.
+- **critical**: fix before landing.
+- **nice-to-have**: worth fixing, safe to defer.
+- **nit**: wording, taste, or polish.
 
-The exact wording of each level is in [src/common/severity-scale.md](src/common/severity-scale.md).
+The scale is defined in [src/common/severity-scale.md](src/common/severity-scale.md).
 
 The default floor is nice-to-have, so nits appear only as a count in the closing line. Pass `--min nit` to list them in full. A nit that no adversarial reviewer checked is marked unverified.
 
-To judge severity, `review` resolves the change's intent in order:
+Only the Correctness (intent) and Scope lenses and the adversarial reviewers get the change's intent. Every other lens judges the change on its own merits, without being steered by the decisions written there. `review` resolves the intent in order:
 
 1. `docs/sdlc/<slug>/intent.md` when reviewing a `feat/<slug>` branch, range, or worktree. During a build on another branch, it uses the sole `docs/sdlc/*/intent.md` in that checkout. If it exists, `review` uses it and stops.
-2. The PR or MR description, whenever you pass a PR/MR reference or review a non-default branch that exists on a remote. It uses whatever hosting CLI, MCP tool, or context is available; if it cannot find the PR or MR, it asks you whether there is one and what the intent is (except during non-interactive runs). Reviewers treat a PR or MR description as the author's claims and check them against the code rather than taking them as the stakes.
-3. Commit messages in the range (skipped for uncommitted work). If none explains the change, reviewers run with no intent.
+2. The PR or MR description, whenever you pass a PR/MR reference or review a non-default branch that exists on a remote. It uses whatever hosting CLI, MCP tool, or context is available; if it cannot find the PR or MR, it asks you whether there is one and what the intent is (except during non-interactive runs). The reviewers who get a PR or MR description treat it as the author's claims and check them against the code.
+3. Commit messages in the range (skipped for uncommitted work). If none explains the change, there is no intent, and the Correctness (intent) and Scope lenses stop early.
 
 Every Go review uses `curl` to download the three [Go guides](src/common/language-lenses/go.md) from `go.dev` into the review's temporary directory. The Go Expert reads all three articles in full, including the examples, even when no tests changed. It also reads relevant standard-library files from the local Go installation or `go.dev`. The repository's Go rules take precedence. If the reviewer cannot read a required source in full, the review is incomplete and cannot pass the build.
 

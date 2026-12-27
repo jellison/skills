@@ -12,7 +12,9 @@ Give each finding one verdict:
 
 Failing to refute a finding does not confirm it. A finding that reads well is not evidence; only the lines you read are. A confirmed or refuted verdict must cite lines in the change, the repository, or the intent. When a finding rests on a guide or source directory you were given, you may cite its lines too. A verdict you cannot support with cited lines is unproven.
 
-Rate each finding yourself on the scale below. Judge severity by the stakes the intent describes: who uses the result and how exposed it is. When the brief says the intent is a pull request author's description, treat it as the author's claims about the change, not as the stakes: check the claims against the code, and judge exposure from what the code does.
+The intent is context. That it chose a design does not by itself refute a finding against that design. You may cite it as evidence for facts, and for findings that the change misses the intent or goes beyond it.
+
+Rate each finding yourself on the scale below. You may use what the intent says as context for that rating. A confirmed finding that the change does not meet an outcome, acceptance criterion, or constraint of the intent is critical. When the brief says the intent is a pull request author's description, treat it as the author's claims about the change, and check them against the code.
 
 {{severity_scale}}
 

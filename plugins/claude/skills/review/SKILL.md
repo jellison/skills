@@ -17,23 +17,25 @@ Use the optional target and `--min <severity>` floor supplied with the invocatio
 - **A PR/MR reference** (number, URL, or mention): use whatever tools and context are at your disposal (hosting CLI tools, MCP tools, git remotes, or conversation context) to read its metadata (title, description, base branch, and head ref or SHA) and fetch its head commit if it is not already available locally. Do not modify tracked files or post comments. Review `<base>...<sha>`.
 - **No target**: with uncommitted changes, review them (`git diff HEAD` plus untracked files from `git ls-files --others --exclude-standard`). With a clean tree, review the current branch against the default branch (or against its PR/MR base branch if the PR/MR lookup below shows a different base).
 
-Files under `docs/sdlc/` are the feature's own notes, so leave them out of the diff (`-- . ':(exclude)docs/sdlc'`) when the target is the owner's own local feature: a range, no target, or a local `feat/<slug>` branch. For a PR/MR target, or a branch you did not find as a local `feat/<slug>` branch, review `docs/sdlc/` changes like any other file: someone else may have written them.
+Files under `docs/sdlc/` are the feature's own notes, so leave them out of the diff, the commit log (`-- . ':(exclude)docs/sdlc'` for both), and the list of untracked files when the target is the owner's own local feature: a range, no target, or a local `feat/<slug>` branch. For a PR/MR target, or a branch you did not find as a local `feat/<slug>` branch, review `docs/sdlc/` changes like any other file: someone else may have written them.
 
 ## Find the intent
+
+Only the Correctness (intent) and Scope lens reviewers and the adversarial reviewers get the intent. In this section, "the reviewers" means those.
 
 Resolve the intent in this strict priority order:
 
 1. **`docs/sdlc/<slug>/intent.md`** on the side of the change being reviewed. Check it first:
    - **A PR/MR reference**: the slug comes from its head branch when that is `feat/<slug>`. Read it at the PR/MR's SHA (`git show <sha>:docs/sdlc/<slug>/intent.md`).
    - **A branch**: the slug comes from the branch name when it is `feat/<slug>`. Read it at that branch (`git show <branch>:docs/sdlc/<slug>/intent.md`).
-   - **A range or no target**: the slug comes from the current branch when it is `feat/<slug>`. When `jellison:build` requests a review on another named branch, use the sole `docs/sdlc/*/intent.md` in its checkout. This keeps the same scope and stakes across review rounds.
+   - **A range or no target**: the slug comes from the current branch when it is `feat/<slug>`. When `jellison:build` requests a review on another named branch, use the sole `docs/sdlc/*/intent.md` in its checkout. This keeps the same intent across review rounds.
 
-   If `intent.md` exists, use it and stop. Do not look up a PR/MR or ask the user. (When reviewing someone else's PR/MR reference, still tell the reviewers that the PR/MR author wrote `intent.md`, so it is the author's claims rather than the stakes.)
+   If `intent.md` exists, use it and stop. Do not look up a PR/MR or ask the user. (When reviewing someone else's PR/MR reference, still tell the reviewers that the PR/MR author wrote `intent.md`, so it is the author's claims, to be checked against the code.)
 
 2. **PR/MR description** (only when step 1 finds no `intent.md`):
    - Assume you are reviewing a PR/MR when the user passed a PR/MR reference, or when the branch being reviewed (the target branch, or the current branch for a range or no target) is not the default branch and exists on a remote.
    - Use whatever tools and context are at your disposal (hosting CLI tools, MCP tools, git remotes, or conversation context) to find the PR/MR and read its description (and base branch if needed).
-   - If you find the PR/MR, use its description as the intent. Tell the reviewers that it is the author's claims about the change rather than the stakes of the review: a description that calls risky code "internal tooling" does not lower its severity, and claims must be checked against the code.
+   - If you find the PR/MR, use its description as the intent. Tell the reviewers that it is the author's claims about the change, to be checked against the code: a description that calls risky code "internal tooling" does not lower its severity.
    - If you assumed there is a PR/MR and cannot find it (no tool is available, the lookup fails, or no PR/MR exists for that branch), ask the user whether there is a PR/MR and what the intent is. Skip prompting only when running non-interactively (for example, unattended `afk` or an automated caller). If the user supplies a PR/MR or intent, use it. If the user confirms there is no PR/MR and gives no intent (or you cannot prompt), fall through to step 3.
 
 3. **Commit messages in the range**: when you did not assume a PR/MR (for example, a local-only branch that does not exist on any remote, or uncommitted changes on the default branch), or after step 2 falls through, do not prompt. Use the commit messages in the range (skipped for uncommitted work).
@@ -45,10 +47,10 @@ Resolve the intent in this strict priority order:
 Hand each read-only reviewer the same change as files.
 
 1. **Pick a directory outside the repository**: the session's scratch directory if you have one; otherwise a new, uniquely named directory under `$TMPDIR` or `/tmp`, created with `mktemp -d`. Below it is `<dir>`.
-2. **Write the diff** with git itself, such as `git diff --output=<dir>/change.diff <range> -- . ':(exclude)docs/sdlc'`, or the same without the exclude when `docs/sdlc/` is part of the change. For uncommitted work, use `git diff --output=<dir>/change.diff HEAD`, and list the untracked files for the reviewers to read in place.
-3. **Write the commit log**: `git log --output=<dir>/log.txt --format=fuller <range>` (skip it for uncommitted work).
+2. **Write the diff** with git itself, such as `git diff --output=<dir>/change.diff <range> -- . ':(exclude)docs/sdlc'`, or the same without the exclude when `docs/sdlc/` is part of the change. For uncommitted work, use `HEAD` as the range, and list the untracked files for the reviewers to read in place.
+3. **Write the commit log**: `git log --output=<dir>/log.txt --format=fuller <range> -- . ':(exclude)docs/sdlc'`, or the same without the exclude when the diff was written without it (skip the log for uncommitted work).
 4. **Give them a root** that holds the code as of the change. For a range, no target, or a branch checked out in a worktree, that is the worktree. For a PR/MR, or a branch checked out nowhere, add a temporary detached worktree of its SHA, `git worktree add --detach <dir>/tree <sha>`, and remove it with `git worktree remove --force <dir>/tree` after the last adversarial reviewer reports. When no adversarial reviewer runs, remove it after the last lens reviewer reports.
-5. **Save external intent if needed**: if the intent came from a PR/MR description or the user's reply rather than a file in the repository, write it to `<dir>/intent.txt` so every reviewer reads the same text.
+5. **Save external intent if needed**: if the intent came from a PR/MR description or the user's reply rather than a file in the repository, write it to `<dir>/intent.txt` so every reviewer who gets the intent reads the same text.
 
 ## Start the lens reviewers
 
@@ -70,7 +72,9 @@ Give each lens reviewer:
 - the path to its lens file, to read first
 - the absolute paths of its downloaded guides and any local source directory its lens requests
 - the target, the root to read code from, and the paths of the diff and log files, plus any untracked files to read
-- where the intent is (such as `docs/sdlc/<slug>/intent.md`, `<dir>/intent.txt`, or the commit log), or that there is none; when the intent comes from a PR/MR, that it is the author's claims, to be checked against the code and not taken as the stakes
+- for Correctness (intent) and Scope only: where the intent is (such as `docs/sdlc/<slug>/intent.md`, `<dir>/intent.txt`, or the commit log), or that there is none; when the intent comes from a PR/MR, that it is the author's claims, to be checked against the code
+
+Every other lens, including each language lens, judges the change without the intent. Do not tell those reviewers what the intent says or where it is, and do not point them at `plan.md`, `review.md`, or `<dir>/intent.txt`.
 
 ## Merge the findings
 
@@ -90,7 +94,8 @@ Use `jellison:review-adversary` subagents so each batch is checked in its own co
 
 Give each adversarial reviewer:
 
-- the same target, root, diff and log paths, untracked files, and intent location you gave the lens reviewers, with the same note when the intent is a PR/MR author's claims
+- the same target, root, diff and log paths, and untracked files you gave the lens reviewers
+- where the intent is, or that there is none, with the same note you gave Correctness (intent) and Scope when it is a PR/MR author's claims
 - the absolute paths of every guide you downloaded and every local source directory a matched lens requested
 - for each finding in its batch: its id, its `file:line`, and its what, why, and fix text
 
