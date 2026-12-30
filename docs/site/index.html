@@ -132,7 +132,7 @@
             <code>/jellison:build</code>
             <p>Run without arguments to build an approved intent or resume a paused build in its worktree. With an approved intent, a small, localized edit can skip planning.</p>
             <p>Subagents implement and test each part. Claude records the results in <code>intent.md</code> and runs <code>review</code> on the whole branch. It fixes every confirmed finding and every nit, and tracks each round in <code>review.md</code>.</p>
-            <p>The second round checks the fixes for nice-to-haves and critical issues. Later rounds focus on critical issues. A round passes when it returns nothing to fix. Unproven findings don’t hold it open: Claude records them in <code>review.md</code> and lists them when the build finishes.</p>
+            <p>The second round checks the fixes for nice-to-haves and critical issues. Later rounds fix only critical issues. A round passes when it returns nothing to fix. Claude records what it leaves unfixed in <code>review.md</code> and lists it when the build finishes: unproven findings, less serious ones from later rounds, and critical ones a second reviewer refuted.</p>
           </template>
         </li>
         <li data-group="workflow">
@@ -170,7 +170,7 @@
           <template>
             <code>/jellison:review main...HEAD --min critical</code>
             <p>Run <code>review</code> on its own. You don’t need an intent file or a prior build. Pass a branch, commit range, pull request, or merge request. With no target, Claude reviews uncommitted work if you have any. Otherwise it reviews the current branch.</p>
-            <p>Claude runs a separate read-only reviewer for each of eight topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
+            <p>Claude runs a separate read-only reviewer for each of nine topics, including security and scope. A Go expert joins for new or edited Go files, excluding generated and vendored code.</p>
             <p>Two reviewers, Correctness (intent) and Scope, compare the change with its intent. Claude takes the intent from <code>intent.md</code>, the pull or merge request description, or commit messages, in that order. The other reviewers judge the change without it. Claude merges duplicate findings.</p>
             <p>Then adversarial reviewers check each finding above nit against the code, without seeing the severity it was first given. They get the intent too, and check a pull or merge request author’s claims against the code. Each returns a verdict with the lines it read: confirmed, refuted, or unproven. The report shows confirmed findings with their evidence and unproven ones in their own section. A finding is critical only when an adversarial reviewer confirmed it.</p>
             <p>Every reviewer rates severity on one scale and uses its own judgment about how much a finding matters. Nits appear as a count unless you pass <code>--min nit</code>.</p>
@@ -240,7 +240,7 @@
         </li>
         <li>
           <div class="track"><h3>build</h3></div>
-          <p>Claude plans the work, implements it in small steps, and records how it verified each requirement. Independent reviewers check the branch, and others check their findings against the code. Claude fixes the confirmed findings and sends the fixes back for review.</p>
+          <p>Claude plans the work, implements it in small steps, and records how it verified each requirement. Independent reviewers check the branch, and others check their findings against the code. Claude fixes the confirmed findings and sends the fixes back for review. Before it finishes, it repeats the checks those fixes could affect.</p>
         </li>
         <li>
           <div class="track"><h3>land</h3></div>

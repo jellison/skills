@@ -30,9 +30,9 @@ Do steps 1 to 5 in `<work>` wherever this session is, so step 3's review reads i
 
 1. **Rebase.** Note the current HEAD, then `git rebase <onto>`. On conflicts, resolve them, `git add` the files, and `git rebase --continue`. Keep a list of the files you resolved.
 2. **Run the repository's checks**: the tests, linters, and builds its README, agent instructions, or CI configuration name. Fix what fails and commit each fix as a new commit.
-3. **Review forced changes.** If step 1 needed conflict resolution or step 2 needed fixes, run the `jellison:review` skill on just those changes with `--min critical`: the fix commits as a range, and the conflict resolutions by pointing the review at the rebased commits that touched the files you resolved. Fix the confirmed findings it reports, then review those fixes again at the same floor. Repeat until the review confirms none. Then tell the owner about any unproven findings the reviews reported. When the rebase was clean and the checks passed, skip this step.
+3. **Review forced changes.** If step 1 needed conflict resolution or step 2 needed fixes, run the `jellison:review` skill on just those changes with `--min critical`: the fix commits as a range, and the conflict resolutions by pointing the review at the rebased commits that touched the files you resolved. Fix the confirmed findings it reports, then review those fixes again at the same floor. Repeat until a complete review confirms none. A review that fails or ends with `Review incomplete` says nothing about the code, so never read it as confirming none: run it again. If it still does not complete, stop before the squash and tell the owner why and what state the branch is in. Once a complete review confirms none, tell the owner about any unproven findings the reviews reported. When the rebase was clean and the checks passed, skip this step.
 4. **Gather the story.** If `<docs>/intent.md` exists, read it and save a copy to a temporary file outside the repository, such as the session's scratch directory. Otherwise read `git log <onto>..HEAD` and `git diff <onto>...HEAD` to understand what the branch does and why. The commit message and the PR/MR body come from this.
-5. **Squash.** Write the commit message to a temporary file: a conventional commit (`<type>(<scope>): <description>`) describing what the diff does, with a short body when the why is not obvious. Then:
+5. **Squash.** If `<docs>/review.md` has a `## Refuted` section, note its findings for the final report first, because the squash deletes the file. Write the commit message to a temporary file: a conventional commit (`<type>(<scope>): <description>`) describing what the diff does, with a short body when the why is not obvious. Then:
 
    ```bash
    git reset --soft "$(git merge-base <onto> HEAD)"
@@ -56,3 +56,7 @@ Do steps 1 to 5 in `<work>` wherever this session is, so step 3's review reads i
      Name behavior, not files or functions. Then open a PR/MR from `<feature-branch>` against `<base>`, titled with the commit subject, and report its URL.
 
      The branch stays, and so does its worktree if it has one. Review follow-ups are new commits on `<feature-branch>`; never force-push. Tell the owner what to remove once the PR/MR merges: `<feature-branch>`, its worktree, and anything else made only for this work, by name and path.
+
+## Final report
+
+List every finding that a lens rated critical and an adversarial reviewer refuted, with the refuting evidence, or say there were none. They come from two places: the `Refuted, rated critical by a lens` section of each review step 3 ran, and the `## Refuted` findings you noted in step 5. They do not block the land. If removing the worktree could end this session, give the owner this list before the removal.

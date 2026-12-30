@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Exercise direct requests and intent-based builds against all three bundles."""
+"""Exercise direct requests and intent-based builds against all three bundles.
+
+Also check that every lens path a generated skill names exists in its bundle.
+"""
 
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -11,6 +15,18 @@ PLUGINS = Path(__file__).resolve().parents[1] / "plugins"
 REQUEST = "\nApply these findings:\n- Reject stale tokens.\n- Add a regression test."
 CODEX = ("$jellison:build", "$build", "[$jellison:build](skill://installed/SKILL.md)")
 AGY = ("/jellison:build", "/build")
+
+
+def check_lens_paths() -> None:
+    """Resolve each backticked lens path in a SKILL.md from that file's folder."""
+    for bundle in sorted(PLUGINS.iterdir()):
+        named = [(skill, path) for skill in sorted(bundle.glob("skills/*/SKILL.md"))
+                 for path in re.findall(r"`([^`\s]*lenses/[^`\s]*)`", skill.read_text(encoding="utf-8"))]
+        assert named, f"{bundle.name}: no skill names a lens path"
+        for skill, path in named:
+            target = (skill.parent / path).resolve()
+            assert target.is_relative_to(bundle) and target.exists(), \
+                f"{skill.relative_to(PLUGINS)} names {path}, which is not in the {bundle.name} bundle"
 
 
 def check(repo: Path) -> None:
@@ -140,6 +156,17 @@ def check(repo: Path) -> None:
     for host, session, hold in (("codex", "codex-session: builder\n", "block"),
                                 ("antigravity", "agy-session: builder\n", "continue"),
                                 ("claude", "", "block")):
+        # A held session is told the next round's range, floor, and fix list.
+        start = run("git", "rev-parse", "HEAD").stdout.strip()
+        later = f"reviews {start[:12]}..HEAD with --min nice-to-have."
+        for number, expected in ((1, "Round 1 reviews main...HEAD (the whole branch) with --min nit."),
+                                 (2, f"Round 2 {later}"), (3, f"Round 3 {later}"), (4, f"Round 4 {later}")):
+            review.write_text(f"---\nstatus: building\n{session}round: {number}\n"
+                              f"round-start: {start if number > 1 else ''}\n---\n")
+            out = stop(host)
+            assert out.get("decision") == hold and expected in out["reason"], (host, number, out)
+            assert ("only confirmed critical findings" in out["reason"]) == (number >= 3), (host, number, out)
+            assert ("## Deferred" in out["reason"]) == (number >= 3), (host, number, out)
         review.write_text(f"---\nstatus: building\n{session}---\n")
         intent.write_text("- [x] Reject stale tokens\n")
         if host == "antigravity":
@@ -147,7 +174,10 @@ def check(repo: Path) -> None:
                         lastUserInput="/build" + REQUEST) == {}
         commit("check criterion without evidence")
         head = run("git", "rev-parse", "HEAD").stdout.strip()
-        review.write_text(f"---\nstatus: building\n{session}reviewed: {head}\n---\n")
+        # Saved findings that the build will not fix do not hold a passing review.
+        review.write_text(f"---\nstatus: building\n{session}reviewed: {head}\n---\n\n"
+                          "## Deferred\n\n[nice-to-have] Docs · auth:1\n\n"
+                          "## Refuted\n\nSecurity · auth:1: leaks a token. Refuted by auth:1.\n")
         commit("record passing review")
         assert stop(host).get("decision") == hold, host
         intent.write_text("- [x] Reject stale tokens (verified: regression test)\n")
@@ -166,6 +196,8 @@ def check(repo: Path) -> None:
 
 
 if __name__ == "__main__":
+    check_lens_paths()
+    print("Lens paths in generated skills exist in every bundle")
     with tempfile.TemporaryDirectory() as tmp:
         check(Path(tmp).resolve())
     print("Direct and intent-based build gates passed")

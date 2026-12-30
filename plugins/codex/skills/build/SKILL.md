@@ -25,7 +25,7 @@ Commit just the note if it changed. Before starting the loop, confirm that the n
 
 ## Start the loop
 
-Create or update `review.md` beside `intent.md` with `status: building` and an empty `blocked-reason`. Include the `codex-session` line printed by the entry check in the front matter, and remove any previous `agy-session` field. The plugin uses `codex-session` to run its Stop gate only for the session doing the build. For new work, reset `round` to 1, clear `round-start` and `reviewed`, and remove any `## Unproven` section. On resume, preserve the round and review history. Commit the update. A new file starts like this:
+Create or update `review.md` beside `intent.md` with `status: building` and an empty `blocked-reason`. Include the `codex-session` line printed by the entry check in the front matter, and remove any previous `agy-session` field. The plugin uses `codex-session` to run its Stop gate only for the session doing the build. For new work, reset `round` to 1 and clear `round-start` and `reviewed`. If the old status was `done`, remove the `## Unproven`, `## Deferred`, and `## Refuted` sections, because that build's final report listed them. Otherwise keep all three. On resume, preserve the round and review history. Commit the update. A new file starts like this:
 
 ```markdown
 ---
@@ -45,6 +45,8 @@ While `review.md` says `status: building`, a Stop hook holds this session until 
 - `reviewed` in `review.md` names a commit that HEAD descends from, with no change outside `docs/sdlc` since
 
 When it holds the session, its message names what is missing and the next review round's range and floor.
+
+The Stop hook steps aside while any background task is running, so a server or watcher left running lets the session end with the build unfinished. Before you end a turn, stop every server and watcher you started for this build, along with any that a finished subagent left running. Require subagents to stop theirs before they report back. Leave background work that finishes by itself, such as a subagent or a test run, alone.
 
 ## Plan before coding
 
@@ -68,8 +70,10 @@ Revise `plan.md` once for substantive findings, commit it, and move straight int
 
 ## Loop until it passes
 
+Before starting any implementer or fixer, resolve `../review/lenses/clean-code.md` relative to this SKILL.md. Give each one the absolute path, and require it to read that file before writing code and hold its own work to that standard. The lens is written for a reviewer, so tell each one to apply it to its own work: judge the approach before writing code, judge the code before reporting back, and skip the lens's instructions about the report. An implementer that finds a better approach than the plan's stops and reports back instead of switching to it.
+
 1. **Implement** through subagents working here, moving through the plan's slices in order (or straight from `intent.md` when formal planning was skipped). Run slices in parallel only when their edits and slice-level checks touch disjoint files and concerns without sharing mutable build, codegen, or test outputs. Give each implementer `intent.md`, `plan.md` when present, and its slice, and require it to:
-   - uphold the plan's boundaries and sound design principles (cohesive units, clear responsibilities, repo conventions, no duplication or hacks)
+   - uphold the plan's boundaries and the repo's conventions
    - implement and test its slice before reporting back
    - stop and report back rather than kludging if the codebase contradicts the plan
 
@@ -78,17 +82,22 @@ Revise `plan.md` once for substantive findings, commit it, and move straight int
 3. **Review** in rounds. Before each round, take its range and floor from `round` and `round-start` in `review.md`:
    - **Round 1** reviews the whole branch, `<base>...HEAD` where `<base>` is the default branch, with `--min nit`.
    - **Round 2** reviews `<round-start>..HEAD` with `--min nice-to-have`.
-   - **Round 3 and later** review `<round-start>..HEAD` with `--min critical`.
+   - **Round 3 and later** review `<round-start>..HEAD` with `--min nice-to-have` as well, but fix only critical findings.
 
-   Each round has a fix list: the confirmed findings at or above the round's floor, plus, in round 1, every finding in the report's Nits section. Unproven and refuted findings are never on the fix list, at any severity. A round passes when its fix list is empty. The loop ends when a round passes. The Stop hook enforces the same rule and names the next round's range and floor whenever it holds the session. Run the `jellison:review` skill on that range and floor. Follow the review skill’s dispatch instructions and use its report. If a review fails or is incomplete, leave `round` and `reviewed` unchanged. Retry the same round once the problem is resolved. If the host runs the review in the background, the findings arrive after the skill call returns: wait for them before you start fixers, and change no code meanwhile. Start fixer subagents for the fix list; they commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
-   - Append the round's unproven findings at or above its floor to a `## Unproven` section below the front matter, as the report printed them. Add the section the first time there is a finding to record. Do not check for duplicates.
+   Each round has a fix list. In rounds 1 and 2 it holds every finding in the report's Confirmed section, plus, in round 1, every finding in its Nits section. From round 3 on it holds only the confirmed critical findings. Unproven and refuted findings are never on the fix list, at any severity. A round passes when its fix list is empty, so a round 3 that confirms only findings below critical passes. The loop ends when a round passes. The Stop hook enforces the same rule and names the next round's range, floor, and fix list whenever it holds the session. Run the `jellison:review` skill on that range and floor. Follow the review skill’s dispatch instructions and use its report. If a review fails or is incomplete, leave `round` and `reviewed` unchanged. Retry the same round once the problem is resolved. If the host runs the review in the background, the findings arrive after the skill call returns: wait for them before you start fixers, and change no code meanwhile. Start fixer subagents for the fix list. Require each to finish what it starts: move every affected caller to the new design and leave no wrapper around the old one. Fixers commit their fixes. Then record the round in `review.md` and commit it, so the next round's range survives a resume:
+   - Whether or not the round passes, save the findings it will not fix in these sections below the front matter, as the report printed them. Add a section the first time there is a finding to record in it. Do not check for duplicates.
+     - `## Unproven`: every finding in the report's Unproven section.
+     - `## Deferred`: from round 3 on, every confirmed finding below critical.
+     - `## Refuted`: every finding the report lists under `Refuted, rated critical by a lens`.
    - After a round whose fix list is not empty, set `round` to the next number and `round-start` to the HEAD that round reviewed.
    - When a round passes, set `reviewed` to the HEAD it reviewed, set `round` back to 1, clear `round-start`, and commit.
 
-   There is no round cap: the rising floor ends the loop. Commits that touch only `docs/sdlc` leave a review current. New implementation work, as opposed to fixes, starts over: before committing it, set `round: 1`, clear `round-start`, and remove the `## Unproven` section. The next round is a new round 1 over the whole branch.
+   There is no round cap: the loop ends because later rounds fix less. Commits that touch only `docs/sdlc` leave a review current. New implementation work, as opposed to fixes, starts over: before committing it, set `round: 1` and clear `round-start`. Keep the `## Unproven`, `## Deferred`, and `## Refuted` sections, because the owner has not seen them yet. The next round is a new round 1 over the whole branch.
 
-A criterion marked `(owner checks)` gets its evidence from what you prepared for the owner to check, such as `(verified: ready for the owner to open X and confirm Y)`.
+A criterion marked `(owner checks)` gets its evidence from what you prepared for the owner to check, such as `(verified: ready for the owner to open X and confirm Y)`. If X needs a server, give the owner the command that starts it instead of leaving it running.
+
+Evidence goes stale when a later commit changes the code it describes, and neither the Stop hook nor a passing review re-runs the check. Before you set `status: done`, look at the commits made after each criterion's evidence was recorded. Re-run the check for every criterion those commits could affect, `(owner checks)` ones included, and rewrite its `(verified: ...)` text from the new result. When you are not sure whether a commit affects a criterion, re-run its check. Commit the refreshed evidence. If a check fails, uncheck the criterion, fix the code, and go back to step 2. The fix makes the review stale, so run another round, taken from the front matter as usual.
 
 When the owner asks to pause, unrelated edits prevent a clean finish, or only the owner can unblock the work, set `status: blocked` and a one-line `blocked-reason` in `review.md`, commit it, and stop. The Stop hook lets a blocked build end. Invoking `jellison:build` again in this worktree resumes it.
 
-When the build gate passes, set `status: done` in `review.md` and commit it. For an existing pull or merge request, report the local fixes and verification. Otherwise tell the owner the feature is ready for the `jellison:land` skill. In both cases, list the findings in the `## Unproven` section of `review.md`, or say there were none. Mention any judgment call that bends the intent.
+When the build gate passes, set `status: done` in `review.md` and commit it. For an existing pull or merge request, report the local fixes and verification. Otherwise tell the owner the feature is ready for the `jellison:land` skill. In both cases, list the findings in the `## Unproven`, `## Deferred`, and `## Refuted` sections of `review.md`, saying for each section what the findings are, or that there were none. Note any deferred finding that a later commit fixed. None of these findings blocks the build. Mention any judgment call that bends the intent.
