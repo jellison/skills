@@ -1,5 +1,9 @@
 # Release notes
 
+## v0.8.0 (2026-12-30)
+
+- feat(review): add a Clean Code lens and use it while building
+
 ## v0.7.0 (2026-12-26)
 
 - fix(review): keep the intent from lenses that judge without it
